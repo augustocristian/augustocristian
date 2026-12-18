@@ -1,33 +1,82 @@
 /* =========================================================
-   Design tokens — CSS custom properties
-   ========================================================= */
-:root {
-  /* Colors — dark GIIS theme */
-  --color-bg:            #0C1829;   /* deep navy — page background */
-  --color-bg-alt:        #0F1E33;   /* slightly lighter navy — section backgrounds */
-  --color-surface:       #162B42;   /* card surfaces */
-  --color-surface-2:     #1B3450;   /* raised surfaces (hover fills, chips) */
-  --color-text:          #E4EDF8;   /* near-white — body text */
-  --color-text-muted:    #7AAAC4;   /* GIIS muted blue */
-  --color-accent:        #36A2F5;   /* GIIS-derived blue — WCAG AA as text on every dark surface */
-  --color-on-accent:     #0C1829;   /* label on an accent fill (.btn-primary) */
-  --color-accent-soft:   #0D3460;   /* dark blue fill — tag / badge backgrounds */
-  --color-accent-2:      #80A6CC;   /* GIIS secondary light blue */
-  --color-accent-2-soft: #1A3D58;   /* dark blue-grey fill */
-  --color-border:        #24425E;   /* hairline border colour */
-  --color-border-strong: #2D5478;   /* interactive-element border colour */
+   Design tokens — Apple-HIG-inspired system
+   ---------------------------------------------------------
+   Grounds are neutral (near-white / near-black), grouped surfaces
+   layer on top of them, ONE accent (system blue) carries every
+   interactive affordance (action, active state, focus). Token NAMES
+   are kept from the previous system so page CSS keeps working.
 
-  /* Classification badge palettes (Core rank / quartile / arXiv) */
-  --badge-core-bg:         #1B3A2D;
-  --badge-core-fg:         #52D08A;
-  --badge-core-border:     #2D6A3F;
-  --badge-quartile-bg:     #2D2510;
-  --badge-quartile-fg:     #D4A843;
-  --badge-quartile-border: #5A4A1A;
-  --badge-arxiv-bg:        #3D1210;
-  --badge-arxiv-fg:        #E87070;
-  --badge-arxiv-border:    #7A2020;
-  --badge-arxiv-bg-hover:  #5A1A18;
+   THEMES — every colour token is declared ONCE as light-dark(light, dark);
+   only `color-scheme` flips (dark is the default root):
+     :root                                       → dark
+     @media (prefers-color-scheme: light)
+       html:not([data-theme="dark"])             → light (OS preference)
+     [data-theme="light"] / [data-theme="dark"]  → the stored choice
+   (the `is:inline` script in BaseLayout sets data-theme before paint).
+   Needs light-dark() (Chrome 123, Safari 17.5, Firefox 120). Older browsers
+   keep the declared colour-scheme but drop colour tokens; no duplicate
+   palette is kept as a fallback on purpose (it was the drift source).
+
+   Surfaces   --color-bg        page ground ("grouped background")
+              --color-bg-alt    alternate full-width band
+              --color-surface   card / grouped-cell on the current band
+                                (.section-alt re-points it, see base.css)
+              --color-surface-2 raised / inset surface
+   Content    --color-text, --color-text-muted
+   Accent     --color-accent       blue as TEXT / ring / glyph (>=4.5:1)
+              --color-accent-fill  blue as a FILL under white text
+              --color-on-accent    label on an accent-fill
+              --color-accent-soft  tinted button / chip background
+   Lines      --color-border (hairline) · --color-border-strong (>=3:1,
+              interactive control outlines)
+   Type       fluid steps  --step--1 footnote · --step-0 body (17px) ·
+              --step-1 headline/title-3 · --step-2 title-2 · --step-3
+              title-1 · --step-4 display (hero)
+              fixed UI text --text-callout 16 · --text-subhead 15 ·
+              --text-footnote 13 · --text-caption 12 · --text-caption-2 11
+              (floor: nothing is smaller) · --text-stat (teaching numerals)
+
+   BREAKPOINTS — three size classes, always in em so they follow the
+   user's text size (src/scripts/controller.js uses the same 56.25em):
+     compact   ≤ 45em     (720px)   phone sheet menu, one column
+     medium    ≤ 56.25em  (900px)   tablet: single-column layouts, filter sheet
+     regular   > 56.25em            desktop
+     + 30em narrow phones (wrap rows that no longer fit).
+   Media queries read:  (max-width: 45em)  (max-width: 56.25em)
+   (min-width: 45.0625em)  (min-width: 56.3125em)  (max-width: 30em).
+   One header-only exception: 73em, where the bar runs out of room for the
+   wordmark.
+   ========================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --color-bg:             light-dark(#F5F5F7, #000000);
+  --color-bg-alt:         light-dark(#FFFFFF, #0F0F11);
+  --color-surface:        light-dark(#FFFFFF, #1C1C1E);
+  --color-surface-2:      light-dark(#FFFFFF, #2C2C2E);
+  --color-surface-on-alt: light-dark(#F5F5F7, #1C1C1E);   /* card colour inside .section-alt */
+
+  /* Content */
+  --color-text:           light-dark(#1D1D1F, #F5F5F7);
+  --color-text-muted:     light-dark(#636366, #A1A1A6);
+
+  /* Accent */
+  --color-accent:         light-dark(#0066CC, #2997FF);
+  --color-accent-fill:    #0071E3;
+  --color-on-accent:      #FFFFFF;
+  --color-accent-soft:    light-dark(#E5F0FC, #0E2A47);
+  --color-ring:           light-dark(#0071E3, #2997FF);
+  --accent-fill-hover:    color-mix(in srgb, var(--color-accent-fill) 88%, black);
+
+  /* Lines and fills */
+  --color-border:         light-dark(#D2D2D7, #333336);
+  --color-border-strong:  light-dark(#86868B, #8E8E93);
+  --color-fill:           light-dark(rgb(120 120 128 / 0.12), rgb(120 120 128 / 0.24));   /* capsules, tracks, quiet fills */
+  --color-fill-hover:     color-mix(in srgb, var(--color-text) 16%, transparent);
+  --color-header:         light-dark(rgb(245 245 247 / 0.72), rgb(0 0 0 / 0.72));        /* translucent bar */
+  --color-segment-thumb:  light-dark(#FFFFFF, #636366);                                   /* selected segment */
 
   /* Spacing scale (4px base) */
   --space-1: 0.25rem;
@@ -39,137 +88,81 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  /* Fluid type scale — ~1.22 ratio, clamped 360px → 1140px viewport */
-  --step--1: clamp(0.85rem, 0.83rem + 0.10vw, 0.90rem);
-  --step-0:  clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
-  --step-1:  clamp(1.15rem, 1.10rem + 0.25vw, 1.30rem);   /* h4 */
-  --step-2:  clamp(1.30rem, 1.20rem + 0.50vw, 1.60rem);   /* h3 */
-  --step-3:  clamp(1.70rem, 1.50rem + 1.20vw, 2.40rem);   /* h2 */
-  --step-4:  clamp(2.20rem, 1.80rem + 2.20vw, 3.40rem);   /* h1 */
+  /* Type scale — fluid, 17px body (iOS default), large confident display */
+  --step--1: clamp(0.8125rem, 0.8rem + 0.05vw, 0.875rem);       /* footnote 13-14 */
+  --step-0:  clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);           /* body 16-17 */
+  --step-1:  clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);       /* headline / title-3 */
+  --step-2:  clamp(1.3125rem, 1.15rem + 0.75vw, 1.75rem);        /* title-2 (h3) */
+  --step-3:  clamp(1.875rem, 1.35rem + 2.3vw, 3rem);             /* title-1 (h2) */
+  --step-4:  clamp(2.75rem, 1.5rem + 5.4vw, 5.25rem);            /* display (hero h1) */
 
-  /* Radii — restrained */
-  --radius-lg:   0.875rem;
-  --radius-md:   0.625rem;
-  --radius-sm:   0.375rem;
+  /* Fixed UI text — controls and small print that must not scale with the viewport */
+  --text-callout:   1rem;        /* 16 */
+  --text-subhead:   0.9375rem;   /* 15 */
+  --text-footnote:  0.8125rem;   /* 13 */
+  --text-caption:   0.75rem;     /* 12 */
+  --text-caption-2: 0.6875rem;   /* 11 — the floor (avatar initials) */
+  --text-stat:      clamp(2.25rem, 1.6rem + 2.5vw, 3.25rem);   /* teaching numerals, 52px max */
+
+  /* Radii — large, continuous */
+  --radius-xl:   1.75rem;     /* 28 — hero media, sheets */
+  --radius-lg:   1.25rem;     /* 20 — cards, grouped lists */
+  --radius-md:   0.875rem;    /* 14 — inputs, inset groups */
+  --radius-sm:   0.625rem;    /* 10 — small controls */
   --radius-pill: 999px;
 
   /* Borders */
   --border-w: 1px;
 
-  /* Elevation — soft layered shadows (black-based in dark theme) */
-  --shadow-1: 0 1px 2px rgb(2 8 20 / 0.50);
-  --shadow-2: 0 2px 6px rgb(2 8 20 / 0.45), 0 8px 24px rgb(2 8 20 / 0.40);
-  --shadow-3: 0 6px 16px rgb(2 8 20 / 0.50), 0 24px 48px rgb(2 8 20 / 0.45);
+  /* Elevation — almost none: grouping is done by surface contrast + hairlines */
+  --shadow-2: 0 8px 28px light-dark(rgb(0 0 0 / 0.10), rgb(0 0 0 / 0.45));   /* hover lift */
+  --shadow-3: 0 24px 64px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.6));   /* sheets, dialog, menu */
+  --shadow-thumb: 0 1px 3px rgb(0 0 0 / 0.18);                                /* selected segment */
+  --shadow-thumb-current: 0 1px 3px rgb(0 0 0 / 0.14), inset 0 0 0 1.5px var(--color-border-strong);   /* current language */
+  --scrim: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.6));   /* modal backdrop */
+  --scrim-solid: rgb(0 0 0 / 0.72);                           /* backdrop under prefers-reduced-transparency */
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-1: 150ms;
   --dur-2: 250ms;
   --dur-3: 400ms;
+  --stagger: 60ms;          /* hero / page-header entrance step */
+  --vt-out: 200ms;          /* cross-document view transition */
+  --vt-in: 250ms;
 
   /* Z-index */
   --z-header: 50;
   --z-skip:   100;
 
-  /* Globe colours (read by globe.js via getComputedStyle) */
-  --globe-ocean:   #0A1520;
-  --globe-country: #0F2240;
-  --globe-stroke:  #1E4060;
-  --globe-pin:     #1E8CE0;
-
-  /* Fonts (loaded from Google Fonts) */
-  --font-display: 'Noto Sans Display', system-ui, sans-serif;
-  --font-body:    'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Fonts — system stack first (SF on Apple devices), Inter as loaded fallback */
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-body:    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:    ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* Layout */
-  --container-width: 1140px;
-  --header-height:   4.5rem;
-
-  color-scheme: dark;
+  --container-width: 1080px;
+  --header-height:   3.5rem;
+  --touch:           2.75rem;   /* 44px minimum hit target (HIG) */
 }
 
-/* Light theme — activated by system preference or user choice.
-   NOTE: keep the two blocks below identical; pure CSS cannot share them. */
+/* Light: OS preference (unless the visitor chose dark) or the stored choice */
 @media (prefers-color-scheme: light) {
-  html:not([data-theme="dark"]) {
-    --color-bg:            #F5F8FC;
-    --color-bg-alt:        #EBF2F9;
-    --color-surface:       #FFFFFF;
-    --color-surface-2:     #FFFFFF;
-    --color-text:          #0D1B2A;
-    --color-text-muted:    #38648A;
-    --color-accent:        #0E62A3;
-    --color-on-accent:     #FFFFFF;
-    --color-accent-soft:   #C5DDF7;
-    --color-accent-2:      #3A7AB5;
-    --color-accent-2-soft: #D4E8F7;
-    --color-border:        #C6DAEC;
-    --color-border-strong: #A8C8E8;
+  html:not([data-theme="dark"]) { color-scheme: light; }
+}
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"]  { color-scheme: dark; }
 
-    --badge-core-bg:         #DCF5E7;
-    --badge-core-fg:         #14683A;
-    --badge-core-border:     #7ACC9E;
-    --badge-quartile-bg:     #FBF0D0;
-    --badge-quartile-fg:     #77560C;
-    --badge-quartile-border: #D9BC6A;
-    --badge-arxiv-bg:        #FBDDDB;
-    --badge-arxiv-fg:        #A32C24;
-    --badge-arxiv-border:    #E08A84;
-    --badge-arxiv-bg-hover:  #F6C7C3;
-
-    /* Elevation — ink-based soft shadows */
-    --shadow-1: 0 1px 2px rgb(13 27 42 / 0.08);
-    --shadow-2: 0 2px 6px rgb(13 27 42 / 0.07), 0 8px 24px rgb(13 27 42 / 0.09);
-    --shadow-3: 0 6px 16px rgb(13 27 42 / 0.09), 0 24px 48px rgb(13 27 42 / 0.12);
-
-    --globe-ocean:   #1565C0;
-    --globe-country: #42A5F5;
-    --globe-stroke:  #0A3D8F;
-    --globe-pin:     #0A3D8F;
-
-    color-scheme: light;
+/* Increased contrast: stronger lines, muted text, fills, accent
+   (color.md / accessibility.md › Vision). One block, both themes. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-border-strong: light-dark(#5E5E63, #AEAEB2);
+    --color-border:        var(--color-border-strong);
+    --color-text-muted:    light-dark(#3A3A3C, #D1D1D6);
+    --color-accent:        light-dark(#004F9F, #5CB3FF);
+    --color-accent-fill:   #005BB5;
+    --color-fill:          light-dark(rgb(120 120 128 / 0.24), rgb(120 120 128 / 0.40));
   }
-}
-
-[data-theme="light"] {
-  --color-bg:            #F5F8FC;
-  --color-bg-alt:        #EBF2F9;
-  --color-surface:       #FFFFFF;
-  --color-surface-2:     #FFFFFF;
-  --color-text:          #0D1B2A;
-  --color-text-muted:    #38648A;
-  --color-accent:        #0E62A3;
-  --color-on-accent:     #FFFFFF;
-  --color-accent-soft:   #C5DDF7;
-  --color-accent-2:      #3A7AB5;
-  --color-accent-2-soft: #D4E8F7;
-  --color-border:        #C6DAEC;
-  --color-border-strong: #A8C8E8;
-
-  --badge-core-bg:         #DCF5E7;
-  --badge-core-fg:         #14683A;
-  --badge-core-border:     #7ACC9E;
-  --badge-quartile-bg:     #FBF0D0;
-  --badge-quartile-fg:     #77560C;
-  --badge-quartile-border: #D9BC6A;
-  --badge-arxiv-bg:        #FBDDDB;
-  --badge-arxiv-fg:        #A32C24;
-  --badge-arxiv-border:    #E08A84;
-  --badge-arxiv-bg-hover:  #F6C7C3;
-
-  /* Elevation — ink-based soft shadows */
-  --shadow-1: 0 1px 2px rgb(13 27 42 / 0.08);
-  --shadow-2: 0 2px 6px rgb(13 27 42 / 0.07), 0 8px 24px rgb(13 27 42 / 0.09);
-  --shadow-3: 0 6px 16px rgb(13 27 42 / 0.09), 0 24px 48px rgb(13 27 42 / 0.12);
-
-  --globe-ocean:   #1565C0;
-  --globe-country: #42A5F5;
-  --globe-stroke:  #0A3D8F;
-  --globe-pin:     #0A3D8F;
-
-  color-scheme: light;
-}
-
-[data-theme="dark"] {
-  color-scheme: dark;
 }

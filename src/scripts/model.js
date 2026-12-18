@@ -26,7 +26,9 @@ export function revealTargets() {
       .map((el) => ({ el, variant: 'default' })),
     ...standaloneTagRows.map((el) => ({ el, variant: 'default' })),
     ...filterContainers.map((el) => ({ el, variant: 'default' })),
-    ...[...document.querySelectorAll('.card-link, .talk-card, .timeline-item, .proj-item, .award-card')]
+    // Homepage publication cards, funded-project cards, experience timeline items and
+    // award cards (stagger = first 6).
+    ...[...document.querySelectorAll('.card-link, .proj-item, .timeline-item, .award-card')]
       .map((el) => ({ el, variant: 'card' })),
   ];
 }

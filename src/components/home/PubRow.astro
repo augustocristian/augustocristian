@@ -1,0 +1,13 @@
+---
+// Compact, title-first publication row for the home page. The whole row is one
+// link whose accessible name is the paper title (venue/year are its description).
+import PubBadges from '../PubBadges.astro';
+const { pub, idPrefix = 'home-pub' } = Astro.props;
+const titleId = `${idPrefix}-${pub.id}-t`;
+const venueId = `${idPrefix}-${pub.id}-v`;
+---
+<a class="pub-row card-link" href={pub.pub_page_url} aria-labelledby={titleId} aria-describedby={venueId}>
+  <span class="pub-row-title" id={titleId} lang={pub.title_lang}>{pub.title}</span>
+  <span class="pub-row-venue" id={venueId}>{pub.venue_display ?? pub.venue} <time datetime={pub.date_iso}>{pub.date_formatted}</time></span>
+  <PubBadges pub={pub} plain class="pub-row-caps" />
+</a>

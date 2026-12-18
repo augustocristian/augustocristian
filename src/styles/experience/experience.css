@@ -1,4 +1,11 @@
 /* =========================================================
+   About me (top of the Experience page)
+   ========================================================= */
+.exp-bio { max-width: 46rem; }
+.exp-bio p { margin: 0 0 var(--space-4); overflow-wrap: break-word; }
+.exp-bio p:last-child { margin-bottom: 0; }
+
+/* =========================================================
    Timeline (education / experience)
    ========================================================= */
 .timeline {
@@ -11,7 +18,8 @@
 
 .timeline-item {
   position: relative;
-  padding: 0 0 2.5rem 2rem;
+  min-width: 0;
+  padding: 0 0 3.5rem 2rem;
 }
 
 .timeline-item:last-child {
@@ -33,78 +41,60 @@
 
 .timeline-dates {
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--step--1);
   color: var(--color-text-muted);
   margin-bottom: 0.15rem;
+}
+
+/* "Current" capsule: a filled .badge (components.css) */
+.timeline-current {
+  margin-left: 0.6rem;
+  vertical-align: middle;
+}
+
+/* The open-ended role is the anchor of the timeline: stronger dot + title */
+.timeline-item.is-current::before {
+  box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+
+.timeline-item.is-current h3 {
+  color: var(--color-accent);
+}
+
+/* Entry title at card-title size (the shared .card-title pins the size) */
+.timeline-item > h3 { overflow-wrap: break-word; text-wrap: balance; }
+
+.timeline-note {
+  margin: 0.1rem 0 0;
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
 }
 
 .timeline-org {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.6rem;
   font-weight: 600;
-  margin-bottom: 0.4rem;
+  margin: 0.4rem 0 0;
 }
 
-/* handles both legacy single img and new multi-logo array */
+/* The place has its own muted line under the organisation (no " · " join) */
+.timeline-place {
+  margin: 0.1rem 0 0;
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+.timeline-place[hidden] { display: none; }
+
+.timeline-item > :last-child { margin-bottom: 0; }
+.timeline-org + .timeline-place + *,
+.timeline-org + * { margin-top: 0.6rem; }
+
+/* handles both legacy single img and new multi-logo array; no backing plate */
 .timeline-org-logo {
   width: 1.6rem;
   height: 1.6rem;
-  object-fit: contain;
-  border-radius: var(--radius-sm);
-  flex-shrink: 0;
-}
-
-/* Structured subject list — logo acts as the bullet marker */
-.subject-list {
-  list-style: none;
-  margin: 0.35rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.subject-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.92rem;
-  line-height: 1.4;
-}
-
-.subject-logo {
-  width: 1.1rem;
-  height: 1.1rem;
-  object-fit: contain;
-  flex-shrink: 0;
-  border-radius: 2px;
-}
-
-/* Degree/titulation chips shown below the org line */
-.degree-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 0.5rem;
-}
-
-.degree-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.2rem 0.55rem 0.2rem 0.4rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  white-space: nowrap;
-}
-
-.degree-chip-logo {
-  width: 1.2rem;
-  height: 1.2rem;
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -118,88 +108,176 @@
 }
 
 .timeline-collaborator-label {
-  font-size: 0.8rem;
+  font-size: var(--text-footnote);
   color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
+.timeline-summary { overflow-wrap: break-word; }
 .timeline-summary :last-child {
   margin-bottom: 0;
 }
 
-/* =========================================================
-   Awards & certifications
-   ========================================================= */
-.awards-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
+/* Subjects + degree programmes fold into a disclosure (≥44px summary, 3px inset ring) */
+.timeline-details { margin-top: 0.4rem; }
+
+.timeline-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch);
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+  list-style: none;
 }
 
-.award-card {
+.timeline-details > summary::-webkit-details-marker { display: none; }
+
+/* chevron: the shared disclosure convention (components.css) */
+
+.timeline-details > summary:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: -3px;
+  border-radius: var(--radius-sm);
+}
+
+/* Degree chips wrap, never push the page sideways */
+.degree-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+}
+
+.degree-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  min-width: 0;
+  padding-left: 0.4rem;                 /* the mark sits closer to the edge than the text */
+}
+
+.degree-chip > span { min-width: 0; overflow-wrap: break-word; }
+
+.degree-chip-logo {
+  width: 1.2rem;
+  height: 1.2rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.timeline-subjects {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+.timeline-subjects li { margin-bottom: 0.2rem; overflow-wrap: break-word; }
+
+/* =========================================================
+   Certifications — one grouped list, a row per credential family
+   ========================================================= */
+.cert-row {
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
+  gap: var(--space-4);
+  min-width: 0;
 }
 
-.award-icon {
+/* The issuer's mark sits straight on the row — no tile */
+.cert-mark {
   flex-shrink: 0;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2rem;
+  height: 2rem;
+  margin-top: 0.1rem;
   object-fit: contain;
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  padding: 0.35rem;
-  transition: border-color var(--dur-1) var(--ease-out);
 }
 
-.award-card:hover .award-icon {
-  border-color: var(--color-border-strong);
+.cert-body { min-width: 0; flex: 1 1 auto; }
+
+.cert-title {
+  margin: 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
-.award-body :is(h3, h4) {
-  /* Awards sit under their own h2, so the heading is an h3; pin the size that
-     the old h4 got from base.css so the level change stays purely semantic. */
-  font-size: var(--step-1);
-  margin-bottom: 0.2rem;
-}
-
-.award-meta {
-  font-size: 0.9rem;
+.cert-meta {
+  margin: 0.15rem 0 0;
+  font-size: var(--step--1);
   color: var(--color-text-muted);
+  overflow-wrap: break-word;
 }
+
+.cert-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cert-code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+a.cert-code:hover { text-decoration: underline; }
 
 /* =========================================================
-   Language bars
+   Language rows — name, printed value, neutral bar
    ========================================================= */
 .languages-list {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 36rem;
 }
 
 .language-row {
   display: grid;
-  grid-template-columns: 8rem 1fr;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem;
+  column-gap: 1rem;
+  row-gap: 0.4rem;
 }
 
-.language-name {
-  font-weight: 700;
+.language-name { font-weight: 700; overflow-wrap: break-word; }
+
+.language-value {
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .language-bar-track {
-  height: 0.9rem;
-  border: var(--border-w) solid var(--color-border);
+  grid-column: 1 / -1;
+  display: block;
+  height: 0.5rem;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background: var(--color-fill);
   overflow: hidden;
 }
 
 .language-bar-fill {
+  display: block;
   height: 100%;
-  background: var(--color-accent-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-text-muted);
+}
+
+/* Forced colours: the track gets an outline and the fill a system colour so the bar stays visible */
+@media (forced-colors: active) {
+  .language-bar-track { border: 1px solid CanvasText; background: Canvas; }
+  .language-bar-fill { background: CanvasText; forced-color-adjust: none; }
 }

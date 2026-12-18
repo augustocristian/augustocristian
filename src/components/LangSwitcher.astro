@@ -1,0 +1,21 @@
+---
+// Language switcher — a CSS-only segmented control (works with JS off).
+// Three real links to the same page in each language; the active one is
+// marked aria-current="true" and the sliding thumb is positioned from its
+// index (--i), so no script is involved.
+// variant: "bar" (compact, header) | "menu" (full-width, inside the mobile menu).
+import { langLinks } from '../lib/i18n.js';
+
+const { lang, t, pagePath = '', variant = 'bar' } = Astro.props;
+const links = langLinks(lang, pagePath).map((l) => ({ ...l, name: t[`lang_name_${l.lang}`] }));
+const index = Math.max(0, links.findIndex((l) => l.active));
+---
+<nav class={`lang-switcher lang-switcher--${variant}`} aria-label={t.nav_aria_lang} style={`--i:${index}`}>
+  {links.map((l) => (
+    <a href={l.url} lang={l.lang} hreflang={l.lang}
+       aria-label={variant === 'menu' ? l.name : `${l.code}, ${l.name}`} title={l.name}
+       aria-current={l.active ? 'true' : undefined}>
+      <span aria-hidden="true">{variant === 'menu' ? l.name : l.code}</span>
+    </a>
+  ))}
+</nav>

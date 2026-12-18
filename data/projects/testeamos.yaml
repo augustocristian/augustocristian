@@ -6,16 +6,16 @@ summary: "TIN2016-76956-C3-1-R"
 status: closed
 date_start: 2016-09-27
 date_end: 2020-12-31
-image: "img/projects/testeamos.png"
+image: "img/projects/aei-mciu.png"
 funding_type: administration
 funding_body: "National Plan for R&D+i (TIN2016-76956-C3-1-R)"
 funding_body_es: "Plan Nacional de I+D+I (TIN2016-76956-C3-1-R)"
 funding_body_it: "Piano Nazionale per la R&S (TIN2016-76956-C3-1-R)"
-amount: "144,958.00€"
+amount_eur: 144958
 partners: "University of Oviedo"
 partners_es: "Universidad de Oviedo"
 partners_it: "Università di Oviedo"
-researchers: "PhD. Javier Tuya"
-role: "Work Team Member"
-role_es: "Miembro del Equipo de Trabajo"
-role_it: "Membro del Team di Lavoro"
+researchers: "Javier Tuya"
+role: "Research team member"
+role_es: "Miembro del equipo de investigación"
+role_it: "Membro del gruppo di ricerca"

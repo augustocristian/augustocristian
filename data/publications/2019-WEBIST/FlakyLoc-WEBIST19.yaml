@@ -3,6 +3,8 @@ authors: [moranjesus, augusto, bertolino, claudio, tuya]
 date: 2019-09-18
 venue_short: "WEBIST19 (C3)"
 location: "Vienna, Austria"
+location_es: "Viena, Austria"
+location_it: "Vienna, Austria"
 abstract: >-
   Testing web applications is a challenging practice because it involves managing
   asynchronous requests between clients and servers, the integration of heterogeneous
@@ -22,7 +24,5 @@ abstract: >-
 tags: [Software testing and debugging, Spectrum-based localization, Web applications, Test flakiness]
 featured: false
 links:
-  pdf: "http://hdl.handle.net/10651/54569"
+  pdf: "https://hdl.handle.net/10651/54569"
 projects: [testeamos]
-lat: 48.2082
-lng: 16.3738

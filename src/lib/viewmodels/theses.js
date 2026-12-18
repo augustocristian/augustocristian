@@ -1,4 +1,4 @@
-// TFG / TFM view models plus the filter facets for the teaching index lists.
+// TFG / TFM view models (items may carry `kind: 'tfg'|'tfm'` for the Type facet) plus the filter facets for the teaching index lists.
 import path from 'node:path';
 import { localize } from '../i18n.js';
 import { isEmpty, slugify } from '../richtext.js';
@@ -22,9 +22,12 @@ export async function buildThesisViewModels(items, coauthors, lang) {
       : '';
     return {
       id: item.id,
+      kind: item.kind || '',
       title,
       student: item.student || '',
       student_lower: (item.student || '').toLowerCase(),
+      // Search matches the thesis title as well as the student (COPY-24).
+      search_text: `${item.student || ''} ${title}`.toLowerCase(),
       // Structured person for AuthorChip: Gravatar photo when the (optional)
       // email has one, initials otherwise; name links to LinkedIn when set.
       student_author: {

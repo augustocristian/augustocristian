@@ -1,5 +1,6 @@
 /* ── Core — design tokens, reset, shared primitives ────── */
 @import './core/tokens.css';
+@import './core/fonts.css';
 @import './core/base.css';
 @import './core/components.css';
 @import './core/animations.css';
@@ -10,7 +11,11 @@
 @import './layout/footer.css';
 @import './layout/hero.css';
 
+/* ── Home — sections below the hero ─────────────────────── */
+@import './home/home.css';
+
 /* ── Research — publications ─────────────────────────────── */
+@import './research/filter-sidebar.css';
 @import './research/publications.css';
 
 /* ── Experience ──────────────────────────────────────────── */
@@ -19,15 +24,8 @@
 /* ── Projects ────────────────────────────────────────────── */
 @import './projects/projects.css';
 
-/* ── Talks ───────────────────────────────────────────────── */
-@import './talks/talks.css';
-
 /* ── Teaching ────────────────────────────────────────────── */
 @import './teaching/teaching.css';
-@import './teaching/courses.css';
-
-/* ── GitHub ──────────────────────────────────────────────── */
-@import './github/github.css';
 
 /* ── Responsive — breakpoint overrides (must be last) ────── */
 @import './core/responsive.css';

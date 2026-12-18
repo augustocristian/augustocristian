@@ -1,12 +1,16 @@
 ---
 // One entry of the education / work-experience timelines.
-// Named slot `org` holds the logo(s) + organisation line; the default slot
-// holds section-specific body content (summary, chips, buttons, …).
-const { dateRange, heading } = Astro.props;
+// Named slot `org` holds the logo(s) + organisation line; slot `place` the
+// muted place line under it; the default slot holds section-specific body
+// content (summary, subjects, buttons, …). `note` is a muted line under the
+// title (e.g. the legal reference of a contract).
+const { dateRange, heading, note = '', current = false, currentLabel = '' } = Astro.props;
 ---
-<div class="timeline-item">
-  <p class="timeline-dates">{dateRange}</p>
-  <h3>{heading}</h3>
+<div class={`timeline-item${current ? ' is-current' : ''}`}>
+  <p class="timeline-dates">{dateRange}{current && currentLabel && <span class="badge badge-status-open timeline-current">{currentLabel}</span>}</p>
+  <h3 class="card-title">{heading}</h3>
+  {note && <p class="timeline-note">{note}</p>}
   <p class="timeline-org"><slot name="org" /></p>
+  <p class="timeline-place" hidden={!Astro.slots.has('place')}><slot name="place" /></p>
   <slot />
 </div>

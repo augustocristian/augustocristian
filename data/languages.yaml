@@ -1,8 +1,14 @@
-# Spoken languages and proficiency (0-100).
+# Spoken languages and proficiency (0-100). name_es / name_it translate the label.
 
 - name: "Spanish"
+  name_es: "Español"
+  name_it: "Spagnolo"
   percent: 100
 - name: "English"
+  name_es: "Inglés"
+  name_it: "Inglese"
   percent: 75
 - name: "Italian"
+  name_es: "Italiano"
+  name_it: "Italiano"
   percent: 25

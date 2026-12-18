@@ -1,20 +1,22 @@
 ---
-// Full publication card (publications page).
+// Full publication card (publications page): one calm row of a reference list.
+// The whole row opens the detail sheet — controller.js wraps the title in a
+// .pub-open button (stretched over the row) so it is also keyboard reachable.
 import PubCardHead from './PubCardHead.astro';
 import LinkButtonRow from './LinkButtonRow.astro';
 const { pub, t } = Astro.props;
 ---
 <article class="pub-card" id={pub.id}>
-  <PubCardHead pub={pub} headingLevel={2} />
-  <details class="pub-abstract-details">
-    <summary>{t.pub_abstract}</summary>
-    <p class="pub-abstract">{pub.abstract}</p>
-  </details>
+  <PubCardHead pub={pub} headingLevel={2} titleId={`${pub.id}-title`} />
   {pub.has_tags && (
     <div class="tag-row">
       {pub.tags.map((tag) => <span class="tag">{tag}</span>)}
     </div>
   )}
-  {pub.projects_html && <p class="text-muted" set:html={pub.projects_html} />}
-  <LinkButtonRow links={pub.links} />
+  <details class="pub-abstract-details">
+    <summary>{t.pub_abstract}</summary>
+    <p class="pub-abstract" lang={pub.abstract_lang}>{pub.abstract}</p>
+  </details>
+  {pub.projects_html && <p class="pub-projects" set:html={pub.projects_html} />}
+  <LinkButtonRow links={pub.links} describedby={`${pub.id}-title`} />
 </article>

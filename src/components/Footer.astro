@@ -1,15 +1,44 @@
 ---
+// Footer: identity + short line, page links (+ GitHub), social icons, licence.
 import { loadProfile } from '../lib/data.js';
+import { prefixFor, localize } from '../lib/i18n.js';
 import SocialLinks from './SocialLinks.astro';
 
+const { lang, t } = Astro.props;
+const prefix = prefixFor(lang);
 const profile = loadProfile();
 const currentYear = new Date().getFullYear();
+const githubUrl = profile.social.find((s) => s.icon === 'github')?.url;
+
+const links = [
+  { url: prefix,                   label: t.nav_home },
+  { url: `${prefix}publications/`, label: t.nav_publications },
+  { url: `${prefix}projects/`,     label: t.nav_projects },
+  { url: `${prefix}teaching/`,     label: t.nav_teaching },
+  { url: `${prefix}experience/`,   label: t.nav_experience },
+  { url: githubUrl,                label: t.nav_github, external: true },
+].filter((l) => l.url);
 ---
 <footer class="site-footer">
   <div class="container footer-inner">
-    <SocialLinks />
+    <div class="footer-about">
+      <p class="footer-name">{profile.name}</p>
+      <p class="footer-tagline">{t.footer_tagline}</p>
+      <nav class="footer-nav" aria-label={t.footer_nav_aria}>
+      <ul>
+        {links.map((l) => (
+          <li><a href={l.url} class={l.external ? 'nav-external' : undefined}
+              target={l.external ? '_blank' : undefined}
+              rel={l.external ? 'noopener' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+      </nav>
+    </div>
+    <SocialLinks lang={lang} />
+  </div>
+  <div class="container footer-legal">
     <p class="footer-note">
-      &copy; {currentYear} {profile.name}. <a href={profile.footer.license_url} target="_blank" rel="license noopener">{profile.footer.copyright}</a>.
+      &copy; {currentYear} {profile.name}. <a href={profile.footer.license_url} target="_blank" rel="license noopener">{localize(profile.footer, 'copyright', lang)}</a>.
     </p>
   </div>
 </footer>

@@ -1,6 +1,8 @@
-# Certifications and awards, rendered in this order.
+# Certifications, one entry per credential family (the page shows them newest first).
 # `url` and `summary` are optional — leave `url: ""` if there's nothing to link to.
-# `icon` is optional — point it at an SVG/PNG under src/img/org/, or remove the line.
+# `icon` is optional — point it at an SVG/PNG under public/img/org/, or remove the line.
+# `items` (optional) lists several credentials of one family: each has `code`, `title` (official name),
+# `url` and `date`; the row takes the family `title` and shows the codes as small links.
 # Translatable fields: title, summary (use _es / _it suffix for proper text fields).
 
 - title: "Deep Learning Fundamentals"
@@ -17,57 +19,54 @@
   awarder: "Cambridge English Language Assessment"
   icon: "img/org/org-cambridge.svg"
 
-- title: "Azure DP-900"
-  url: "https://www.credly.com/badges/169376f3-85bd-4c34-b0b2-de09a7a4f976?source=linked_in_profile"
-  date: 2022-01-18
+- title: "Microsoft Fundamentals certifications"
+  title_es: "Certificaciones Microsoft Fundamentals"
+  title_it: "Certificazioni Microsoft Fundamentals"
   awarder: "Microsoft"
   icon: "img/org/org-microsoft.svg"
+  items:
+    - code: "PL-900"
+      title: "Microsoft Certified: Power Platform Fundamentals (PL-900)"
+      url: "https://www.credly.com/badges/7cc83dff-338b-4de9-a41c-a9c40b40a438?source=linked_in_profile"
+      date: 2022-01-21
+    - code: "SC-900"
+      title: "Microsoft Certified: Security, Compliance, and Identity Fundamentals (SC-900)"
+      url: "https://www.credly.com/badges/543c9244-5e58-43c8-80f7-75e78349f936?source=linked_in_profile"
+      date: 2022-01-21
+    - code: "DP-900"
+      title: "Microsoft Certified: Azure Data Fundamentals (DP-900)"
+      url: "https://www.credly.com/badges/169376f3-85bd-4c34-b0b2-de09a7a4f976?source=linked_in_profile"
+      date: 2022-01-18
+    - code: "AI-900"
+      title: "Microsoft Certified: Azure AI Fundamentals (AI-900)"
+      url: "https://www.credly.com/badges/f009557b-5cac-4090-8030-b4b88a4dc988?source=linked_in_profile"
+      date: 2021-07-07
+    - code: "AZ-900"
+      title: "Microsoft Certified: Azure Fundamentals (AZ-900)"
+      url: "https://www.credly.com/badges/c6e86525-186d-4b17-b99d-1b6b9dcc7fbd?source=linked_in_profile"
+      date: 2021-06-25
 
-- title: "Azure SC-900"
-  url: "https://www.credly.com/badges/543c9244-5e58-43c8-80f7-75e78349f936?source=linked_in_profile"
-  date: 2022-01-21
-  awarder: "Microsoft"
-  icon: "img/org/org-microsoft.svg"
-
-- title: "Azure PL-900"
-  url: "https://www.credly.com/badges/7cc83dff-338b-4de9-a41c-a9c40b40a438?source=linked_in_profile"
-  date: 2022-01-21
-  awarder: "Microsoft"
-  icon: "img/org/org-microsoft.svg"
-
-- title: "Azure AI-900"
-  url: "https://www.credly.com/badges/f009557b-5cac-4090-8030-b4b88a4dc988?source=linked_in_profile"
-  date: 2021-07-07
-  awarder: "Microsoft"
-  icon: "img/org/org-microsoft.svg"
-
-- title: "Azure AZ-900"
-  url: "https://www.credly.com/badges/c6e86525-186d-4b17-b99d-1b6b9dcc7fbd?source=linked_in_profile"
-  date: 2021-06-25
-  awarder: "Microsoft"
-  icon: "img/org/org-microsoft.svg"
-
-- title: "ISTQB Certified Tester"
-  title_es: "Tester Certificado ISTQB"
-  title_it: "Tester Certificato ISTQB"
+- title: "ISTQB Certified Tester Foundation Level (CTFL)"
+  title_es: "Tester Certificado ISTQB, Nivel Foundation (CTFL)"
+  title_it: "Tester Certificato ISTQB, Foundation Level (CTFL)"
   url: "https://isqi.org/en/"
   date: 2021-01-01
-  awarder: "ISQI"
+  awarder: "iSQI"
   icon: "img/org/org-isqi.svg"
-  summary: "Credential Number: 20-CTFL-188015-09"
-  summary_es: "Número de Credencial: 20-CTFL-188015-09"
-  summary_it: "Numero di Credenziale: 20-CTFL-188015-09"
+  summary: "Credential no. 20-CTFL-188015-09"
+  summary_es: "N.º de credencial: 20-CTFL-188015-09"
+  summary_it: "N. credenziale: 20-CTFL-188015-09"
+
+- title: "Advanced Agile Testing + DevTestOps"
+  url: "https://www.nexoqa.com/es-training.html"
+  date: 2020-12-18
+  awarder: "NexoQA"
+  icon: "img/org/org-nexoqa.svg"
 
 - title: "Test Process and QA Team Management"
   title_es: "Gestión de Procesos de Prueba y Equipos de QA"
   title_it: "Gestione dei Processi di Test e Team QA"
   url: "https://www.nexoqa.com/es-training.html"
   date: 2020-12-03
-  awarder: "NexoQA"
-  icon: "img/org/org-nexoqa.svg"
-
-- title: "Advanced Agile Testing + DevTestOps"
-  url: "https://www.nexoqa.com/es-training.html"
-  date: 2020-12-18
   awarder: "NexoQA"
   icon: "img/org/org-nexoqa.svg"

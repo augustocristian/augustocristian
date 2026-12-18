@@ -23,6 +23,5 @@ abstract: >-
 tags: [Continuous integration, Continuous testing, End-to-End testing, Software testing, Test orchestration, Testing in the cloud]
 featured: true
 links:
-  pdf: "http://hdl.handle.net/10651/53593"
   code: "https://github.com/giis-uniovi/retorch"
 projects: [testeamos]

@@ -1,0 +1,45 @@
+---
+// Research band: one lead theme (full width) and minor themes in two columns.
+import { nowrapE2E } from '../../lib/viewmodels.js';
+
+const { t, home, prefix } = Astro.props;
+const lead = home.themes.find((th) => th.lead);
+const minor = home.themes.filter((th) => !th.lead);
+---
+<section class="section section-alt research-band" aria-labelledby="research-title">
+  <div class="container">
+    <div class="section-head"><h2 id="research-title">{t.research_heading}</h2></div>
+    {lead && (
+      <article class="theme theme-lead">
+        <h3 set:html={nowrapE2E(lead.title)} />
+        <p set:html={nowrapE2E(lead.summary)} />
+        <div class="theme-side">
+          <ul class="evidence">
+            {lead.evidence.map((e) => (
+              <li><a href={e.url} lang={e.title_lang}>{e.label}</a><span>{e.meta}</span></li>
+            ))}
+          </ul>
+          {lead.projects.length > 0 && (
+            <p class="theme-projects">{t.pub_related_projects}: {lead.projects.map((p, i) => (<Fragment>{i > 0 && ', '}<a href={p.url}>{p.title}</a></Fragment>))}</p>
+          )}
+        </div>
+      </article>
+    )}
+    <div class="themes-minor">
+      {minor.map((th) => (
+        <article class="theme">
+          <h3>{th.title}</h3>
+          <p>{th.summary}</p>
+          <ul class="evidence">
+            {th.evidence.map((e) => (
+              <li><a href={e.url} lang={e.title_lang}>{e.label}</a><span>{e.meta}</span></li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+    {home.also && home.also.evidence && (
+      <p class="research-also">{t.research_also} {home.also.text} (<a href={home.also.evidence.url}>{home.also.evidence.label}</a>, {home.also.evidence.meta}).</p>
+    )}
+  </div>
+</section>

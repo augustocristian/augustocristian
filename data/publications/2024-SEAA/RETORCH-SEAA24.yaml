@@ -4,6 +4,8 @@ date: 2024-08-29
 venue_short: "SEAA24 (C7)"
 core: "B"
 location: "Paris, France"
+location_es: "París, Francia"
+location_it: "Parigi, Francia"
 abstract: >-
   Continuous integration practices have transformed software development, but executing test
   suites of modern software developments addresses new challenges due to its complexity and
@@ -30,5 +32,3 @@ links:
   pdf: "https://hdl.handle.net/10651/74729"
   slides: "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/74729/2024_08_SSEA_Presentation_RUO.pdf?sequence=4&isAllowed=y"
 projects: [equavel]
-lat: 48.8566
-lng: 2.3522

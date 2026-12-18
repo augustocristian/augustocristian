@@ -156,3 +156,8 @@ fabric.properties
 .claude
 # Image originals kept by the downscaling pass (public/img holds the web-sized copies)
 .image-originals/
+
+# Teaching certificate (carries a national ID number): never commit it, wherever it is saved
+certificado*.pdf
+*certificado_docencia*
+/private/

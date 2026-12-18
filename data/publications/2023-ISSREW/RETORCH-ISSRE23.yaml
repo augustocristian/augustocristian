@@ -2,7 +2,9 @@ type: conference
 authors: [augusto]
 date: 2023-10-09
 venue_short: "ISSREW 2023 (C6)"
-location: "Firenze, Italy"
+location: "Florence, Italy"
+location_es: "Florencia, Italia"
+location_it: "Firenze, Italia"
 abstract: >-
   End-to-end (E2E) testing is costly because of the complex and expensive resources that are
   required during the test execution coupled with the long execution times required. This
@@ -32,5 +34,3 @@ links:
   pdf: "https://hdl.handle.net/10651/72390"
   slides: "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/72390/2023_09_ISSRE23_RETORCH_Presentation.pdf?sequence=5&isAllowed=y"
 projects: [equavel]
-lat: 43.7696
-lng: 11.2558

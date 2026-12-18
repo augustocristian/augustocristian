@@ -1,186 +1,342 @@
 /* =========================================================
-   Under-construction banner
+   Teaching page — Apple-HIG restraint
+   (lists-and-tables.md › Style/Content, layout.md › Visual hierarchy,
+    typography.md › Conveying hierarchy, search-fields.md)
+   Part 1: summary — a calm stat row + two inset grouped lists.
+   Part 2: TFG/TFM — one grouped list, a row per project.
    ========================================================= */
-.construction-banner {
-  margin-top: 1.5rem;
-  padding: 0.85rem 1.25rem;
-  background: var(--color-accent-soft);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font-size: 0.95rem;
-}
 
-.construction-banner p {
-  margin: 0;
-}
-
-/* =========================================================
-   Teaching — subjects & material lists
-   ========================================================= */
-.teaching-subsection-title {
-  margin-top: 2rem;
-  margin-bottom: 1rem;
+/* ── Summary: stat row ───────────────────────────────────── */
+.tr-source {
+  margin: calc(-1 * clamp(var(--space-3), 3vw, var(--space-5))) 0 clamp(var(--space-6), 6vw, var(--space-8));
+  max-width: 46rem;
+  font-size: var(--step--1);
+  line-height: 1.5;
   color: var(--color-text-muted);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
-.material-list {
+.tr-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 clamp(var(--space-6), 6vw, var(--space-8));
+}
+
+.tr-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline: clamp(var(--space-3), 3vw, var(--space-6));
+  border-left: var(--border-w) solid var(--color-border);
+}
+
+.tr-stat:first-child { padding-left: 0; border-left: 0; }
+
+.tr-stat dd {
+  order: -1;                        /* numeral first visually; dt stays first in the DOM */
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-stat);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--color-text);
+  font-variant-numeric: proportional-nums;   /* large numerals: tabular spacing looks gappy (SYS-20) */
+}
+
+.tr-stat dt {
+  font-size: var(--step--1);
+  line-height: 1.3;
+  color: var(--color-text-muted);
+}
+
+/* ── Summary: inset grouped lists ────────────────────────── */
+.tr-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-5);
+  align-items: start;
+}
+
+/* h2 so the outline has no gap under the page title; size pinned here */
+.tr-group :is(h2, h3) {
+  margin: 0;
+  padding-inline: var(--space-4);
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.tr-caption {
+  margin: var(--space-1) 0 var(--space-3);
+  padding-inline: var(--space-4);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.tr-items {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  /* a .grouped list (core/components.css): the 1px gap is the hairline */
 }
 
-.material-item {
+.tr-items li {
   display: flex;
-}
-
-.material-link {
-  display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font-weight: 600;
-  font-size: 0.95rem;
-  text-decoration: none;
-  color: var(--color-text);
-  padding: 0.6rem 1rem;
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  transition: border-color var(--dur-1), background var(--dur-1),
-              translate var(--dur-1) var(--ease-out),
-              box-shadow var(--dur-1) var(--ease-out);
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--touch);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--step-0);
+  line-height: 1.3;
 }
 
-.material-link:hover {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  translate: 0 -1px;
-  box-shadow: var(--shadow-1);
-}
-
-.material-link--no-url {
-  color: var(--color-text-muted);
-  cursor: default;
-}
-
-.material-link--no-url:hover {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-  translate: none;
-  box-shadow: none;
-}
-
-.material-link svg {
-  width: 1rem;
-  height: 1rem;
+/* School logo straight on the row (green/teal artwork, readable on both themes), then name + school */
+.tr-item-logo {
   flex-shrink: 0;
-  color: var(--color-accent);
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;                 /* no backing plate: owner preference (logos sit on the row) */
 }
 
-/* =========================================================
-   Teaching — TFG / TFM cards
-   ========================================================= */
-.thesis-card {
+.tr-item-text {
+  flex: 1 1 11rem;                     /* a real minimum: at phone width the tag drops under the text */
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.1rem;
 }
+
+.tr-item-school {
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+
+/* Years taught + optional level capsule, right-aligned */
+.tr-item-aside {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  text-align: right;
+}
+
+.tr-item-years {
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Level capsules (Bachelor's / Master's) sit side by side, never stacked */
+.tr-item-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); }
+
+/* A quiet capsule (components.css: muted tone, 5:1 or better on its fill) */
+.tr-item-tag {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 56.25em) {
+  .tr-lists { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 30em) {
+  .tr-items li { flex-wrap: wrap; row-gap: var(--space-2); }
+  .tr-item-aside { margin-left: calc(2.25rem + var(--space-3)); flex-direction: row; align-items: center; gap: var(--space-3); text-align: left; }
+}
+
+/* ── TFG / TFM: filter bar, set into the page rather than boxed ─ */
+.thesis-section .filter-bar {
+  padding: 0;
+  background: none;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.thesis-section .section-desc { margin: var(--space-2) 0 0; max-width: 46rem; color: var(--color-text-muted); }
+
+/* Supervision invitation: plain text, the address is the one visible link */
+.thesis-note {
+  margin: 0 0 var(--space-5);
+  max-width: 46rem;
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+.thesis-note a { color: var(--color-accent); overflow-wrap: anywhere; }
+
+.thesis-empty { margin: var(--space-4) 0 0; }
+.thesis-empty[hidden] { display: none; }
+
+/* Search first (search-fields.md › Best practices), facets below it */
+.thesis-section .filter-footer { order: -1; }
+
+.thesis-section .filter-search {
+  flex: 1 1 16rem;
+  background: var(--color-fill);
+  border-radius: var(--radius-md);
+  font-size: var(--step-0);
+}
+
+.thesis-section .filter-search:focus-visible { border-radius: var(--radius-md); }
+
+.thesis-section .filter-label {
+  min-width: 6rem;
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.thesis-section .filter-body { gap: var(--space-4); }
+
+@media (max-width: 45em) {
+  /* label above its chips: tight to them, clearly apart from the previous facet */
+  .thesis-section .filter-group { gap: var(--space-1); }
+  .thesis-section .filter-label { flex-basis: 100%; min-width: 0; }
+
+  /* Year: seven chips would wrap to two ragged lines — one swipeable row instead,
+     bleeding to the screen edge so the cut-off chip invites the swipe. */
+  .thesis-section .filter-buttons:has(> [data-filter="year"]) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * max(var(--space-5), env(safe-area-inset-left)));
+    padding-inline: max(var(--space-5), env(safe-area-inset-left));
+    padding-block: 3px;                      /* room for the focus ring */
+    scroll-padding-inline: var(--space-5);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    width: calc(100% + 2 * max(var(--space-5), env(safe-area-inset-left)));
+  }
+  .thesis-section .filter-buttons:has(> [data-filter="year"])::-webkit-scrollbar { display: none; }
+  .thesis-section .filter-buttons:has(> [data-filter="year"]) .filter-btn { flex: none; scroll-snap-align: start; }
+}
+
+/* ── TFG / TFM: one grouped list, a row per project ──────── */
+/* .thesis-list is a .grouped list (core/components.css): hidden rows leave no stray rule */
+
+.thesis-row {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-5);
+}
+
+.thesis-row > p, .thesis-body p { margin: 0; }
+
+.thesis-year {
+  padding-top: 0.15rem;
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.thesis-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.thesis-body .author-chip { font-size: var(--step--1); color: var(--color-text-muted); }
+/* Student names: text colour, underlined on hover — blue is for actions (ART-04) */
+.thesis-body .author-chip a { color: var(--color-text); text-decoration: none; }
+.thesis-body .author-chip a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+.thesis-body .author-chip { color: var(--color-text); }
+.thesis-cosupervisor .author-chip { color: var(--color-text-muted); }
+.thesis-cosupervisor .author-chip a { color: var(--color-text-muted); }
+
+/* No plate behind any logo in Teaching (owner rule; SYS-23) — none is drawn at all */
+.thesis-section .filter-btn--logo { gap: 0.5rem; }
+.thesis-section .filter-logo-label { font-size: var(--step--1); font-weight: 500; }
+.thesis-section .filter-logo { max-width: 5rem; }
+
+.thesis-row .card-title { text-wrap: pretty; }
 
 .thesis-meta {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
   flex-wrap: wrap;
-}
-
-.thesis-card :is(h3, h4) {
-  margin-bottom: 0;
-  font-size: 1rem;
-  line-height: 1.4;
-}
-
-.thesis-header {
-  display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-2) var(--space-4);
 }
 
-.thesis-institution-logo {
-  width: 2rem;
-  height: 2rem;
+/* Degree capsule with the school mark */
+.thesis-degree {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  padding-left: 0.3rem;                 /* neutral capsule (components.css) with the school mark */
+}
+
+.thesis-degree:not(:has(img)) { padding-left: 0.75rem; }
+
+.thesis-degree-logo {
+  width: 1.5rem;
+  height: 1.5rem;
   object-fit: contain;
   flex-shrink: 0;
 }
 
-/* Degree chip (reuses the experience-page .degree-chip primitives) */
-.thesis-degree {
-  margin: 0;
-}
-
-/* Long official degree names must wrap inside the pill on narrow cards */
-.thesis-degree .degree-chip {
-  white-space: normal;
-}
-
 .thesis-cosupervisor {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
+  gap: 0.4rem;
+  font-size: var(--step--1);
 }
 
-.thesis-cosupervisor-label {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
+.thesis-cosupervisor-label { color: var(--color-text-muted); }
 
-/* ── Thesis card keywords & expandable abstract ──────────── */
 .thesis-keywords {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.thesis-abstract {
-  border-top: 1px solid var(--color-border);
-  padding-top: 0.5rem;
+  gap: var(--space-2);
 }
 
 .thesis-abstract > summary {
-  cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--color-accent);
-  list-style: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  user-select: none;
+  gap: 0.5rem;
+  min-height: var(--touch);
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+  list-style: none;
 }
 
-.thesis-abstract > summary::before {
-  content: '▶';
-  font-size: 0.65rem;
-  transition: transform var(--dur-2);
-}
+.thesis-abstract > summary::-webkit-details-marker { display: none; }
 
-.thesis-abstract[open] > summary::before {
-  transform: rotate(90deg);
-}
+/* chevron: the shared disclosure convention (components.css) */
 
 .thesis-abstract > p {
-  margin-top: 0.5rem;
-  font-size: 0.875rem;
+  margin: 0 0 var(--space-2);
+  font-size: var(--step--1);
   line-height: 1.6;
   color: var(--color-text-muted);
+}
+
+.thesis-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  align-self: center;
+}
+
+@media (max-width: 45em) {
+  .thesis-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-4);
+  }
+  .thesis-year { padding-top: 0; font-size: var(--step--1); }
+  .thesis-actions { justify-content: flex-start; align-self: start; margin-top: var(--space-2); }
 }

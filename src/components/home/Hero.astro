@@ -1,0 +1,44 @@
+---
+// Home hero: name, three roles, lead sentence, two actions, reach row, portrait.
+import { loadProfile } from '../../lib/data.js';
+import { localize } from '../../lib/i18n.js';
+import { loadIcon } from '../../lib/icons.js';
+import { escapeHtml } from '../../lib/richtext.js';
+import { nowrapE2E } from '../../lib/viewmodels.js';
+
+const { lang, t, prefix } = Astro.props;
+const profile = loadProfile();
+const roles = profile.organizations.filter((o) => localize(o, 'role', lang));
+const profiles = ['scholar', 'orcid', 'dblp', 'github']
+  .map((icon) => profile.social.find((s) => s.icon === icon))
+  .filter(Boolean);
+const mail = profile.social.find((s) => s.icon === 'mail');
+const iconArrow = loadIcon('arrow-right');
+const iconDownload = loadIcon('download');
+const iconMail = loadIcon('mail');
+---
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="hero-content">
+    <h1 id="hero-title">{profile.name}</h1>
+    <ul class="hero-roles">
+      {roles.map((o) => (
+        <li><strong>{localize(o, 'role', lang)}</strong>, <a href={o.url} target="_blank" rel="noopener">{localize(o, 'name', lang)}</a></li>
+      ))}
+    </ul>
+    <p class="hero-lead" set:html={nowrapE2E(localize(profile, 'tagline', lang))} />
+    <div class="btn-row">
+      <a class="btn btn-primary" href={`${prefix}publications/`}>{t.btn_view_publications} <Fragment set:html={iconArrow} /></a>
+      <a class="btn btn-secondary" href={`/${profile.cv}`} target="_blank" rel="noopener"><Fragment set:html={iconDownload} /> {t.btn_download_cv}</a>
+    </div>
+    <div class="hero-reach">
+      <a class="hero-mail" href={mail?.url ?? `mailto:${profile.email}`}><Fragment set:html={iconMail} /> {profile.email}</a>
+      <div class="hero-profiles" role="group" aria-label={t.profiles_aria}>
+        {profiles.map((s) => <a href={s.url} target="_blank" rel="noopener">{localize(s, 'label', lang)}</a>)}
+      </div>
+    </div>
+  </div>
+  <div class="hero-photo-wrap">
+    <img class="hero-photo" src={`/${profile.photo}`} alt=""
+         width="640" height="640" fetchpriority="high" decoding="async" />
+  </div>
+</section>

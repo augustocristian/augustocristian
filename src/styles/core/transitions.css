@@ -10,12 +10,12 @@
   }
 
   ::view-transition-old(root) {
-    animation-duration: 200ms;
+    animation-duration: var(--vt-out);
     animation-timing-function: var(--ease-out);
   }
 
   ::view-transition-new(root) {
-    animation-duration: 250ms;
+    animation-duration: var(--vt-in);
     animation-timing-function: var(--ease-out);
   }
 }

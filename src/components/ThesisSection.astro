@@ -1,22 +1,29 @@
 ---
-// Filtered TFG/TFM list — shared by both sections of the teaching index.
-// Props: sectionId ('tfgs'|'tfms'), listId ('tfg-list'|'tfm-list'), heading,
+// Filtered list of supervised TFG + TFM projects (one merged section, Type facet).
+// Props: sectionId, listId, heading,
 // isAlt (alternating background), result (from buildThesisViewModels),
-// emptyMessage (shown when there are no items; omit to render nothing), t.
+// emptyMessage (shown when there are no items; omit to render nothing),
+// description / note / email (intro under the heading: what the list is, and the
+// supervision invitation with the owner's address as a visible mailto link), t.
 import FilterBar from './FilterBar.astro';
 import AuthorChip from './AuthorChip.astro';
 import { loadIcon } from '../lib/icons.js';
 
-const { sectionId, listId, heading, isAlt, result, emptyMessage = '', t } = Astro.props;
+const { sectionId, listId, heading, isAlt, result, emptyMessage = '', description = '', note = '', email = '', t } = Astro.props;
 const { items, filterYears, filterDegrees, filterKeywords, filterInstitutions } = result;
 const hasItems = items.length > 0;
 const iconDoc = loadIcon('external-link');
 const iconRepo = loadIcon('code');
 
+const hasBothKinds = new Set(items.map((i) => i.kind).filter(Boolean)).size > 1;
 const filterGroups = [
+  ...(hasBothKinds
+    ? [{ label: t.teaching_filter_type, filter: 'kind', options: [
+         { value: 'tfg', label: t.teaching_kind_tfg }, { value: 'tfm', label: t.teaching_kind_tfm } ] }]
+    : []),
   ...(filterInstitutions.length > 1
     ? [{ label: t.teaching_filter_institution, filter: 'institution', kind: 'logo',
-         options: filterInstitutions.map((f) => ({ value: f.value, logo_path: f.logo_path, title: f.name })) }]
+         options: filterInstitutions.map((f) => ({ value: f.value, logo_path: f.logo_path, label: t[`school_${f.value.replace(/^org-/, '')}`] ?? f.name, title: t[`school_${f.value.replace(/^org-/, '')}`] ?? f.name })) }]
     : []),
   ...(filterYears.length > 1
     ? [{ label: t.teaching_filter_year, filter: 'year', options: filterYears }]
@@ -29,53 +36,57 @@ const filterGroups = [
     : []),
 ];
 ---
-<section class={`section${isAlt ? ' section-alt' : ''}`} id={sectionId}>
+<section class={`section thesis-section${isAlt ? ' section-alt' : ''}`} id={sectionId} aria-labelledby={`${sectionId}-h`}>
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">{t.teaching_students_eyebrow}</p>
-      <h2>{heading}</h2>
+      <h2 id={`${sectionId}-h`}>{heading}</h2>
+      {description && <p class="section-desc">{description}</p>}
     </div>
+    {note && <p class="thesis-note">{note} {email && <a href={`mailto:${email}`}>{email}</a>}</p>}
     {hasItems && (
       <Fragment>
       <FilterBar groups={filterGroups} target={`#${listId}`} total={items.length}
                  countSuffix={t.teaching_filter_projects} resetLabel={t.teaching_filter_reset}
-                 searchable searchField="student" searchPlaceholder={t.teaching_filter_student} />
-      <div class="grid grid-2 thesis-cards" id={listId}>
+                 searchable searchField="search" searchPlaceholder={t.teaching_filter_student} />
+      <div class="thesis-list" id={listId}>
         {items.map((item) => (
-          <article class="card thesis-card" data-filter-item
+          <article class="thesis-row" data-filter-item
+                   data-kind={item.kind}
                    data-year={item.year}
                    data-degree={item.degree_slug}
                    data-institution={item.institution_slug}
                    data-keywords={item.keywords_data}
-                   data-student={item.student_lower}>
-            <div class="thesis-header">
-              {item.has_institution_logo && <img class="thesis-institution-logo" src={`/${item.institution_logo}`} alt="" loading="lazy" decoding="async" />}
-              <div class="thesis-meta">
-                <span class="badge">{item.year}</span>
-                <AuthorChip author={item.student_author} />
-              </div>
+                   data-search={item.search_text}>
+            <p class="thesis-year">{item.year}</p>
+            <div class="thesis-body">
+              <p class="thesis-student"><AuthorChip author={item.student_author} /></p>
+              <h3 class="card-title">{item.title}</h3>
+              {(item.has_degree || item.has_cosupervisor) && (
+                <div class="thesis-meta">
+                  {item.has_degree && <span class="thesis-degree">{item.has_degree_logo && <img src={`/${item.degree_logo}`} alt="" class="thesis-degree-logo" loading="lazy" decoding="async" />}{item.degree}</span>}
+                  {item.has_cosupervisor && <span class="thesis-cosupervisor"><span class="thesis-cosupervisor-label">{t.teaching_cosupervisor}</span> <AuthorChip author={item.cosupervisor} /></span>}
+                </div>
+              )}
+              {item.has_keywords && (
+                <div class="thesis-keywords">{item.keywords.map((k) => <span class="tag">{k.keyword}</span>)}</div>
+              )}
+              {item.has_abstract && (
+                <details class="thesis-abstract">
+                  <summary>{t.teaching_abstract}</summary>
+                  <p>{item.abstract}</p>
+                </details>
+              )}
             </div>
-            <h3>{item.title}</h3>
-            {item.has_degree && <p class="thesis-degree"><span class="degree-chip">{item.has_degree_logo && <img src={`/${item.degree_logo}`} alt="" class="degree-chip-logo" loading="lazy" decoding="async" />}{item.degree}</span></p>}
-            {item.has_cosupervisor && <p class="thesis-cosupervisor"><span class="thesis-cosupervisor-label">{t.teaching_cosupervisor}</span> <AuthorChip author={item.cosupervisor} /></p>}
-            {item.has_keywords && (
-              <div class="thesis-keywords">{item.keywords.map((k) => <span class="tag">{k.keyword}</span>)}</div>
-            )}
-            {item.has_abstract && (
-              <details class="thesis-abstract">
-                <summary>{t.teaching_abstract}</summary>
-                <p>{item.abstract}</p>
-              </details>
-            )}
             {item.has_links && (
-              <div class="btn-row">
-                {item.has_documentation && <a class="btn btn-sm" href={item.documentation} target="_blank" rel="noopener"><Fragment set:html={iconDoc} /> {t.teaching_documentation}</a>}
-                {item.has_repo && <a class="btn btn-sm" href={item.repo} target="_blank" rel="noopener"><Fragment set:html={iconRepo} /> {t.teaching_repository}</a>}
+              <div class="thesis-actions">
+                {item.has_documentation && <a class="btn btn-secondary btn-sm" href={item.documentation} target="_blank" rel="noopener"><Fragment set:html={iconDoc} /> {t.teaching_documentation}</a>}
+                {item.has_repo && <a class="btn btn-secondary btn-sm" href={item.repo} target="_blank" rel="noopener"><Fragment set:html={iconRepo} /> {t.teaching_repository}</a>}
               </div>
             )}
           </article>
         ))}
       </div>
+      <p class="thesis-empty text-muted" data-empty-for={`#${listId}`} role="status" hidden>{t.filter_no_results}</p>
       </Fragment>
     )}
     {!hasItems && emptyMessage && <p class="empty-state text-muted">{emptyMessage}</p>}

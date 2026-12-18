@@ -1,0 +1,318 @@
+/* =========================================================
+   Filter sidebar — the ONE place for the `.filter-bar--sidebar` variant
+   (publications page). Shared panel-variant rules stay in core/components.css;
+   everything the sidebar changes about them is declared here, once.
+   Inset grouped sidebar (search-fields.md: inline field above the list it
+   searches; segmented-controls.md: equal segments, short noun labels).
+   Phones/tablets (≤ 56.25em): search + a "Filters" pill stay pinned and the
+   facets open as a sheet-like panel under them (sheets.md › a clear way out).
+   ========================================================= */
+.filter-bar--sidebar {
+  position: relative;
+  margin-bottom: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  gap: var(--space-3);
+}
+.filter-bar--sidebar .filter-disclosure { gap: var(--space-4); }
+.filter-panel { display: contents; }
+.filter-bar--sidebar .filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Search: inline field above the list it searches */
+.filter-searchbar { position: relative; flex: none; min-width: 0; }
+.filter-searchbar .filter-search {
+  width: 100%;
+  min-width: 0;
+  padding: 0.35rem 1rem 0.35rem 2.5rem;
+  background: var(--color-fill);
+  text-overflow: ellipsis;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.filter-searchbar .filter-search::-webkit-search-cancel-button { cursor: pointer; }
+.filter-search-icon {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  translate: 0 -50%;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.filter-searchbar .filter-search:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+.filter-disclosure,
+.filter-body { display: flex; flex-direction: column; gap: var(--space-3); }
+.filter-disclosure > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 600;
+}
+.filter-disclosure > summary::-webkit-details-marker { display: none; }
+
+/* Count capsule (tone and size come from the shared capsule rule) */
+.filter-active-count {
+  min-width: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.filter-active-count[hidden] { display: none; }
+
+/* Each facet: footnote label above a grouped control */
+.filter-bar--sidebar .filter-group {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+}
+.filter-bar--sidebar .filter-label {
+  min-width: 0;
+  padding: 0 var(--space-1);
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+.filter-bar--sidebar .filter-buttons {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* Rows are checkbox-style: the box is a ::before pseudo — no extra markup */
+.filter-bar--sidebar .filter-btn {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0.28rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-weight: 400;
+  font-size: var(--text-subhead);
+  text-align: left;
+}
+.filter-bar--sidebar .filter-btn::before {
+  content: '';
+  order: 2;                              /* checkbox trails, like iOS selection rows */
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: transparent;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-on-accent);
+  transition: background var(--dur-1) var(--ease-out),
+              border-color var(--dur-1) var(--ease-out);
+}
+.filter-bar--sidebar .filter-btn:hover { background: var(--color-fill); }
+.filter-bar--sidebar .filter-btn.is-active {
+  background: none;
+  color: var(--color-text);
+  font-weight: 600;
+}
+.filter-bar--sidebar .filter-btn.is-active:hover { background: var(--color-fill); }
+.filter-bar--sidebar .filter-btn.is-active::before {
+  content: '✓' / '';                     /* empty alt text: the check is never read aloud (aria-pressed carries the state) */
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent-fill);
+}
+.filter-bar--sidebar .filter-btn--author .author-avatar { width: 1.75rem; height: 1.75rem; }
+.filter-bar--sidebar .filter-meta { margin-left: 0; }
+
+/* Segmented: equal segments on a gray track; selected = thumb + weight */
+.filter-bar--sidebar .filter-group--segmented .filter-buttons {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+}
+.filter-bar--sidebar .filter-group--segmented .filter-btn {
+  flex: 1 1 0;
+  justify-content: center;
+  width: auto;
+  min-height: 2.5rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  text-align: center;
+}
+.filter-bar--sidebar .filter-group--segmented .filter-btn::before { content: none; }
+.filter-bar--sidebar .filter-group--segmented .filter-btn:hover { background: color-mix(in srgb, var(--color-text) 8%, transparent); }
+.filter-bar--sidebar .filter-group--segmented .filter-btn.is-active {
+  background: var(--color-segment-thumb);
+  color: var(--color-text);
+  font-weight: 600;
+  box-shadow: var(--shadow-thumb);
+}
+
+/* Chips: wrapping capsules (years) */
+.filter-bar--sidebar .filter-group--chips .filter-buttons {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.filter-bar--sidebar .filter-group--chips .filter-btn {
+  width: auto;
+  justify-content: center;
+  min-width: 3.5rem;
+  padding: 0 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.filter-bar--sidebar .filter-group--chips .filter-btn::before { content: none; }
+.filter-bar--sidebar .filter-group--chips .filter-btn:hover { background: var(--color-fill-hover); }
+.filter-bar--sidebar .filter-group--chips .filter-btn.is-active {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+.filter-bar--sidebar :is(.filter-group--segmented, .filter-group--chips) .filter-btn.is-active::before { content: none; }
+
+/* List rows (authors): an inset group, round checkbox, hairlines */
+.filter-bar--sidebar .filter-group:not(.filter-group--segmented):not(.filter-group--chips) .filter-buttons {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.filter-bar--sidebar .filter-group:not(.filter-group--segmented):not(.filter-group--chips) .filter-btn {
+  border-radius: 0;
+  padding: 0.25rem var(--space-3);
+  gap: var(--space-3);
+}
+.filter-bar--sidebar .filter-group:not(.filter-group--segmented):not(.filter-group--chips) .filter-btn + .filter-btn {
+  border-top: var(--border-w) solid var(--color-border);
+}
+
+/* Facet cap: JS adds .is-capped / .filter-extra; active extras stay visible */
+.filter-group.is-capped .filter-extra:not(.is-active) { display: none; }
+.filter-more {
+  align-self: flex-start;
+  min-height: var(--touch);
+  padding: 0 var(--space-1);
+  font-family: var(--font-body);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  color: var(--color-accent);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.filter-more:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.filter-more[hidden] { display: none; }
+
+.filter-bar--sidebar .filter-footer { padding: 0; }
+.filter-bar--sidebar .filter-reset { margin-left: calc(var(--space-2) * -1); }
+
+/* Static heading (rendered by FilterBar) replaces the summary on desktop,
+   where the facets are always open; the summary is the phone/tablet pill.
+   Sized like a section label, not a display heading. */
+.filters-heading-static {
+  display: none;
+  margin: 0 0 var(--space-2);
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.014em;
+}
+@media (min-width: 56.3125em) {
+  .filter-disclosure > summary { display: none; }
+  .filters-heading-static { display: block; }
+}
+
+/* ── Medium and compact: pinned search + Filters pill, facets as a panel ── */
+@media (max-width: 56.25em) {
+  .filter-bar--sidebar { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: var(--space-2); }
+  .filter-searchbar { flex: 1 1 0; }
+  .filter-bar--sidebar .filter-disclosure { flex: none; }
+  .filter-disclosure > summary {
+    min-height: var(--touch);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--color-fill);
+    font-family: var(--font-body);
+    font-size: var(--text-callout);
+    font-weight: 500;
+    cursor: pointer;
+    gap: var(--space-2);
+  }
+  .filter-disclosure[open] > summary { background: var(--color-accent-soft); color: var(--color-accent); }
+  .filter-disclosure > summary:focus-visible { outline-offset: 2px; }
+  .filter-bar--sidebar .filter-panel {
+    position: absolute;
+    left: 0; right: 0;
+    top: calc(100% + var(--space-2));
+    max-height: min(70dvh, 34rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-5);
+    background: var(--color-bg);
+    border: var(--border-w) solid var(--color-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-3);
+  }
+}
+
+/* Touch: 44px segmented targets */
+@media (pointer: coarse) {
+  .filter-bar--sidebar .filter-group--segmented .filter-btn { min-height: var(--touch); }
+}
+
+/* Increased contrast: outline the tracks and chips of the sidebar */
+@media (prefers-contrast: more) {
+  .filter-bar--sidebar .filter-group--segmented .filter-buttons,
+  .filter-bar--sidebar .filter-group--chips .filter-btn,
+  .filter-bar--sidebar .filter-group:not(.filter-group--segmented):not(.filter-group--chips) .filter-buttons,
+  .filter-disclosure > summary { box-shadow: inset 0 0 0 var(--border-w) var(--color-border-strong); }
+}
+
+/* Forced colours: the selected segment, year chip and author check keep a cue */
+@media (forced-colors: active) {
+  .filter-bar--sidebar .filter-group--segmented .filter-buttons,
+  .filter-bar--sidebar .filter-group:not(.filter-group--segmented):not(.filter-group--chips) .filter-buttons { border: var(--border-w) solid CanvasText; }
+  .filter-bar--sidebar .filter-group--segmented .filter-btn.is-active,
+  .filter-bar--sidebar .filter-group--chips .filter-btn.is-active {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .filter-bar--sidebar .filter-btn.is-active::before {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  .filter-bar--sidebar .filter-btn::before { border-color: ButtonText; }
+  .filter-disclosure[open] > summary { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

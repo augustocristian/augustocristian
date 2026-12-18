@@ -1,0 +1,21 @@
+---
+// Closing Contact band: one sentence, two actions, the address as text.
+import { loadProfile } from '../../lib/data.js';
+import { loadIcon } from '../../lib/icons.js';
+
+const { t } = Astro.props;
+const profile = loadProfile();
+const iconMail = loadIcon('mail');
+const iconDownload = loadIcon('download');
+---
+<section class="section section-alt contact-band" aria-labelledby="contact-title">
+  <div class="container contact-inner">
+    <h2 id="contact-title">{t.contact_heading}</h2>
+    <p class="contact-lead">{t.contact_text}</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href={`mailto:${profile.email}`}><Fragment set:html={iconMail} /> {t.btn_send_email}</a>
+      <a class="btn btn-secondary" href={`/${profile.cv}`} target="_blank" rel="noopener"><Fragment set:html={iconDownload} /> {t.btn_download_cv}</a>
+    </div>
+    <p class="contact-addr"><a href={`mailto:${profile.email}`}>{profile.email}</a><br />{t.contact_place}</p>
+  </div>
+</section>

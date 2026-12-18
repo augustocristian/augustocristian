@@ -1,62 +1,75 @@
 /* =========================================================
-   Buttons — quiet by default, filled primary.
-   Hover lifts use the `translate` property (see animations.css
-   for the translate-vs-transform contract).
+   Buttons — HIG styles (buttons.md › Style): filled (prominent) for
+   the ONE likely action, tinted for the secondary, gray for utility
+   link-buttons on cards, plain for quiet text actions. Pill shaped,
+   44px target, a press state on every one. Style — not size — marks
+   the preferred choice. Buttons do not lift on hover (cards do).
    ========================================================= */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 0.45rem;
   font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.95rem;
-  line-height: 1;
-  padding: 0.85rem 1.5rem;
-  border: var(--border-w) solid var(--color-border-strong);
+  font-weight: 500;
+  font-size: var(--step-0);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  padding: 0.65rem 1.3rem;
+  max-width: 100%;
+  text-align: center;
+  min-height: var(--touch);
+  border: 0;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background: var(--color-fill);          /* gray */
   color: var(--color-text);
   text-decoration: none;
-  box-shadow: var(--shadow-1);
   cursor: pointer;
-  transition: translate var(--dur-1) var(--ease-out),
-              box-shadow var(--dur-1) var(--ease-out),
-              border-color var(--dur-1) var(--ease-out);
+  transition: background var(--dur-1) var(--ease-out),
+              color var(--dur-1) var(--ease-out),
+              opacity var(--dur-1) var(--ease-out);
 }
 
 .btn:hover {
-  translate: 0 -1px;
-  box-shadow: var(--shadow-2);
-  border-color: var(--color-accent);
+  background: var(--color-fill-hover);
 }
 
 .btn:active {
-  translate: 0 0;
-  box-shadow: var(--shadow-1);
+  opacity: 0.7;
 }
 
-.btn-primary {
-  background: var(--color-accent);
-  /* Label colour flips per theme: the dark theme's accent is bright enough that
-     white on it fails AA (3.6:1), so it takes the navy ink instead; the light
-     theme's accent is dark, so it keeps white. Both clear 4.5:1. */
+.btn-primary {                            /* filled */
+  background: var(--color-accent-fill);
   color: var(--color-on-accent);
-  border-color: transparent;
 }
 
-.btn-secondary {
+.btn-primary:hover {
+  background: var(--accent-fill-hover);
+}
+
+.btn-secondary {                          /* tinted */
   background: var(--color-accent-soft);
-  color: var(--color-text);
-  border-color: transparent;
+  color: var(--color-accent);
 }
 
-.btn-outline {
+.btn-secondary:hover {
+  background: color-mix(in srgb, var(--color-accent-soft) 82%, var(--color-accent));
+}
+
+.btn-outline {                            /* plain */
   background: transparent;
+  color: var(--color-accent);
+  padding-inline: 0.9rem;
+}
+
+.btn-outline:hover {
+  background: var(--color-accent-soft);
 }
 
 .btn-sm {
-  padding: 0.5rem 1.1rem;
-  font-size: 0.85rem;
+  min-height: var(--touch);                /* keep 44px; the label is what shrinks */
+  padding: 0.4rem 1rem;
+  font-size: var(--text-subhead);
 }
 
 .btn svg {
@@ -72,23 +85,25 @@
 }
 
 /* =========================================================
-   Cards — hairline border + soft resting shadow; linked cards
-   raise one elevation step on hover.
+   Cards — grouped surface, large radius, no border. Linked cards
+   lift via `translate` + one elevation step (see animations.css).
    ========================================================= */
 .card {
   background: var(--color-surface);
-  border: var(--border-w) solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
   padding: var(--space-5);
+}
+
+@media (prefers-contrast: more) {
+  .card { outline: var(--border-w) solid var(--color-border-strong); outline-offset: -1px; }
 }
 
 .card-link {
   display: block;
   text-decoration: none;
   border-radius: var(--radius-lg);
-  transition: translate var(--dur-1) var(--ease-out),
-              box-shadow var(--dur-1) var(--ease-out);
+  transition: translate var(--dur-2) var(--ease-out),
+              box-shadow var(--dur-2) var(--ease-out);
 }
 
 .card-link:hover {
@@ -96,19 +111,133 @@
   box-shadow: var(--shadow-2);
 }
 
-.card-link:hover .card {
-  box-shadow: none;
-  border-color: var(--color-border-strong);
-}
-
 .card-link .card {
   height: 100%;
-  transition: border-color var(--dur-1) var(--ease-out);
+}
+
+/* ── Grouped list (lists-and-tables.md › Style) ─────────────────────────
+   ONE primitive: a grid whose 1px gap shows the border-coloured ground, so
+   hairlines sit BETWEEN rows only and filtering (display:none) can never leave
+   a stray rule. Rows sit on --color-surface; --inset (a list inside a card)
+   uses --radius-md and --color-surface-2. Radius is --radius-lg everywhere.
+   Existing class names are grouped here rather than renamed.            */
+.grouped,
+.tr-items,
+.thesis-list,
+.sheet-group,
+.proj-facts,
+#pub-list {
+  display: grid;
+  gap: var(--border-w);
+  background: var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.grouped > *,
+.tr-items > *,
+.thesis-list > *,
+.sheet-group > *,
+#pub-list > * {
+  background: var(--color-surface);
+}
+
+.grouped--inset,
+.proj-facts {
+  border-radius: var(--radius-md);
+}
+
+.grouped--inset > *,
+.proj-facts > * {
+  background: var(--color-surface-2);
+}
+
+/* Row hover on a grouped list: a translucent fill LAYERED over the row's own
+   background colour (a plain translucent background would show the ground). */
+.sheet-row:hover,
+.pub-item:hover {
+  background-image: linear-gradient(var(--color-fill), var(--color-fill));
+}
+
+/* Exception — .list-group keeps a surface ground with a hairline between rows:
+   its rows (home publication rows) fade in on scroll reveal, and a border-
+   coloured ground would flash through them while they are transparent. */
+.list-group {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.list-row {
+  display: block;
+  padding: var(--space-4) var(--space-5);
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease-out);
+}
+
+.list-row + .list-row {
+  border-top: var(--border-w) solid var(--color-border);
+}
+
+a.list-row:hover {
+  background: var(--color-fill);
 }
 
 /* =========================================================
-   Tags / pills — quiet hairline chips
+   Capsule — ONE pill primitive for every tag / badge / chip.
+   Two sizes (default 13px, --sm 12px) and four tones:
+     neutral  (default)  fill ground, text colour
+     muted               fill ground, muted text   (badges, level, keywords)
+     tinted              accent-soft ground, accent text   (.capsule--tinted)
+     filled              accent-fill ground, white text    (status, counts)
+   Existing class names are grouped; each keeps only its own deltas.
    ========================================================= */
+.capsule,
+.tag,
+.badge,
+.tr-item-tag,
+.thesis-degree,
+.degree-chip,
+.proj-code,
+.filter-active-count,
+.cert-code {
+  font-family: var(--font-body);
+  font-size: var(--text-footnote);
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  color: var(--color-text);
+}
+
+.capsule--sm,
+.badge,
+.filter-active-count {
+  font-size: var(--text-caption);
+  line-height: 1.2;
+  padding: 0.25rem 0.625rem;
+}
+
+.capsule--muted,
+.badge,
+.tr-item-tag,
+.pub-card .tag {
+  color: var(--color-text-muted);
+}
+
+.capsule--tinted {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.capsule--filled,
+.badge-status-open,
+.filter-active-count {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}
+
 .tag-row {
   display: flex;
   flex-wrap: wrap;
@@ -118,50 +247,33 @@
 
 .tag {
   display: inline-block;
-  font-size: 0.8rem;
-  font-weight: 400;
-  padding: 0.3rem 0.85rem;
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-muted);
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;      /* a long keyword wraps inside its capsule at very large text */
 }
 
 /* =========================================================
-   Empty state — dashed placeholder panel (empty TFG/TFM lists)
+   Empty state
    ========================================================= */
 .empty-state {
-  padding: var(--space-5);
-  border: var(--border-w) dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-alt);
+  padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   color: var(--color-text-muted);
   text-align: center;
 }
 
 /* =========================================================
-   Badges
+   Badges — neutral capsules: text alone carries the meaning
+   (J/C id, CORE rank, quartile, arXiv). No per-kind colour (ART-04).
    ========================================================= */
 .badge {
   display: inline-block;
-  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 0.8rem;
-  padding: 0.3rem 0.85rem;
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
   white-space: nowrap;
 }
 
-.badge-status-open {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
 .badge-status-closed {
-  background: var(--color-bg-alt);
   color: var(--color-text-muted);
 }
 
@@ -176,35 +288,54 @@
   flex-shrink: 0;
 }
 
-.badge--id {
-  background: transparent;
-  color: var(--color-text-muted);
-  border-color: var(--color-border);
-  font-size: 0.72rem;
-}
-
-.badge--core {
-  background: var(--badge-core-bg);
-  color: var(--badge-core-fg);
-  border-color: var(--badge-core-border);
-}
-
-.badge--quartile {
-  background: var(--badge-quartile-bg);
-  color: var(--badge-quartile-fg);
-  border-color: var(--badge-quartile-border);
-}
-
 .badge--arxiv {
-  background: var(--badge-arxiv-bg);
-  color: var(--badge-arxiv-fg);
-  border-color: var(--badge-arxiv-border);
   text-decoration: none;
   transition: background var(--dur-1) var(--ease-out);
 }
 
 .badge--arxiv:hover {
-  background: var(--badge-arxiv-bg-hover);
+  background: var(--color-fill-hover);
+  color: var(--color-text);
+}
+
+/* =========================================================
+   Disclosure chevron — ONE convention for every <details>:
+   a 0.45rem two-pixel border chevron drawn on ::after, animated with the
+   `rotate` property over --dur-2; it points DOWN when closed and UP when open.
+   Used by the publication abstract, the thesis abstract, the experience
+   subject list and the project card (whose SVG is hidden in favour of this).
+   ========================================================= */
+.disclosure-chevron::after,
+.pub-abstract-details summary::after,
+.thesis-abstract > summary::after,
+.timeline-details > summary::after,
+.proj-toggle::after {
+  content: '';
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -0.1rem;
+  transition: rotate var(--dur-2) var(--ease-out), translate var(--dur-2) var(--ease-out);
+}
+
+.disclosure-chevron[open] > summary::after,
+.pub-abstract-details[open] summary::after,
+.thesis-abstract[open] > summary::after,
+.timeline-details[open] > summary::after,
+.proj-card[open] .proj-toggle::after {
+  rotate: -135deg;
+  translate: 0 0.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disclosure-chevron::after,
+  .pub-abstract-details summary::after,
+  .thesis-abstract > summary::after,
+  .timeline-details > summary::after,
+  .proj-toggle::after { transition: none; }
 }
 
 /* =========================================================
@@ -227,8 +358,20 @@
   height: 1.5rem;
   border-radius: 50%;
   object-fit: cover;
-  border: var(--border-w) solid var(--color-border);
+  background: var(--color-fill);
   flex-shrink: 0;
+}
+
+/* Hit area: author-name links are 13–15px text. On touch the tappable box grows
+   to --touch (44px) via a transparent pseudo-element — the look is unchanged. */
+@media (pointer: coarse) {
+  .author-name a { position: relative; }
+  .author-name a::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem -0.375rem;                     /* fallback if `lh` is unsupported */
+    inset: calc((var(--touch) - 1lh) / -2) -0.375rem;
+  }
 }
 
 .author-initials {
@@ -237,14 +380,17 @@
   justify-content: center;
   background: var(--color-accent-soft);
   color: var(--color-accent);
-  font-size: 0.58rem;
+  font-size: var(--text-caption-2);   /* 11px floor */
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 
 /* =========================================================
    Filter bar — shared faceted-filter panel (publications page
    and TFG/TFM lists), driven by initFilters() via data attributes.
+   Panel variant: grouped surface, each facet a row of capsule
+   toggles (segmented-control family — selection is a filled capsule
+   AND weight, never colour alone: segmented-controls.md).
    ========================================================= */
 .filter-bar {
   display: flex;
@@ -252,9 +398,8 @@
   gap: var(--space-3);
   margin-bottom: var(--space-6);
   padding: var(--space-4) var(--space-5);
-  background: var(--color-bg-alt);
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
 }
 
 .filter-group {
@@ -266,7 +411,7 @@
 
 .filter-label {
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: var(--text-subhead);
   min-width: 5rem;
   flex-shrink: 0;
   color: var(--color-text-muted);
@@ -275,48 +420,55 @@
 .filter-buttons {
   display: flex;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
   gap: 0.4rem;
 }
 
 .filter-btn {
+  min-height: var(--touch);
+  text-align: left;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 0.3rem 0.85rem;
-  border: var(--border-w) solid var(--color-border);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  padding: 0.3rem 1rem;
+  border: 0;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  background: var(--color-fill);
   color: var(--color-text);
   cursor: pointer;
   transition: background var(--dur-1) var(--ease-out),
-              border-color var(--dur-1) var(--ease-out),
-              color var(--dur-1) var(--ease-out);
+              color var(--dur-1) var(--ease-out),
+              opacity var(--dur-1) var(--ease-out);
 }
 
 .filter-btn:hover {
-  border-color: var(--color-accent);
+  background: var(--color-fill-hover);
 }
 
+.filter-btn:active { opacity: 0.7; }
+
 .filter-btn.is-active {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
+  background: var(--color-accent-fill);
   color: var(--color-on-accent);
-  box-shadow: var(--shadow-1);
+  font-weight: 600;
 }
 
 .filter-btn--author .author-avatar {
-  width: 1.2rem;
-  height: 1.2rem;
-  font-size: 0.5rem;
+  width: 1.3rem;
+  height: 1.3rem;                       /* room for 11px initials */
 }
 
-/* Small logo inside a text filter chip (e.g. school logo on degree facets) */
+/* Logos in filter chips sit bare — no backing plate (owner rule) */
 .filter-btn-logo {
-  width: 1.2rem;
-  height: 1.2rem;
+  width: 1.5rem;
+  height: 1.5rem;
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -325,10 +477,15 @@
   padding: 0.3rem 0.5rem;
 }
 
+.filter-btn--logo .filter-logo {
+  height: 1.75rem;
+  max-width: 5rem;
+  object-fit: contain;
+}
+
 .filter-btn--logo.is-active {
   background: var(--color-accent-soft);
-  border-color: var(--color-accent);
-  box-shadow: var(--shadow-1);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
 .filter-logo {
@@ -338,21 +495,37 @@
   max-width: 6rem;
 }
 
-.filter-search {
-  flex: 1;
-  min-width: 180px;
-  padding: 0.35rem 0.75rem;
-  font-size: 0.85rem;
-  font-family: var(--font-body);
-  background: var(--color-surface);
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-pill);
-  color: var(--color-text);
-  outline: none;
+/* Shared card title — one headline style for every card/row title
+   (publication cards, featured + latest, thesis rows). Heading level is
+   chosen for the outline; size/weight are pinned here, never per page. */
+.card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.016em;
+  text-wrap: balance;
 }
 
-.filter-search:focus {
-  border-color: var(--color-accent);
+.filter-search {
+  flex: 1;
+  min-width: 11.25rem;
+  min-height: var(--touch);
+  padding: 0.35rem 1.1rem;
+  font-size: var(--text-callout);
+  font-family: var(--font-body);
+  background: var(--color-fill);
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+}
+
+.filter-search::placeholder { color: var(--color-text-muted); }
+
+.filter-search:focus-visible {
+  outline-offset: 0;
+  border-radius: var(--radius-pill);
 }
 
 .filter-footer {
@@ -364,125 +537,39 @@
 
 .filter-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-left: auto;
 }
 
 .filter-count {
-  font-size: 0.85rem;
+  font-size: var(--text-subhead);
   color: var(--color-text-muted);
 }
 
 .filter-reset {
   font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  color: var(--color-accent);
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0.3rem 0;
-  text-decoration: underline;
-  text-decoration-color: var(--color-border);
-  transition: color var(--dur-1) var(--ease-out);
+  min-height: var(--touch);
+  padding: 0 0.5rem;
+  border-radius: var(--radius-pill);
 }
 
-.filter-reset:hover {
-  color: var(--color-text);
-}
-
-/* ── Sidebar variant — vertical checkbox groups (publications page) ── */
-.filter-bar--sidebar {
-  margin-bottom: 0;
-}
+.filter-reset:hover { background: var(--color-accent-soft); }
 
 .filter-heading {
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: var(--step-1);
   margin: 0 0 var(--space-2);
 }
 
-.filter-bar--sidebar .filter-group {
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-1);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--border-w) solid var(--color-border);
-}
-
-.filter-bar--sidebar .filter-group:last-of-type {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.filter-bar--sidebar .filter-label {
-  min-width: 0;
-  color: var(--color-text);
-  font-size: 0.9rem;
-}
-
-.filter-bar--sidebar .filter-buttons {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.15rem;
-}
-
-/* Checkbox-style rows: the box is a ::before pseudo — no extra markup */
-.filter-bar--sidebar .filter-btn {
-  justify-content: flex-start;
-  gap: var(--space-2);
-  width: 100%;
-  padding: 0.28rem 0.25rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  font-weight: 400;
-  font-size: 0.85rem;
-  text-align: left;
-}
-
-.filter-bar--sidebar .filter-btn::before {
-  content: '';
-  display: grid;
-  place-items: center;
-  width: 1rem;
-  height: 1rem;
-  flex-shrink: 0;
-  border: var(--border-w) solid var(--color-border-strong);
-  border-radius: 0.25rem;
-  background: var(--color-surface);
-  font-size: 0.7rem;
-  line-height: 1;
-  color: #fff;
-  transition: background var(--dur-1) var(--ease-out),
-              border-color var(--dur-1) var(--ease-out);
-}
-
-.filter-bar--sidebar .filter-btn:hover {
-  background: var(--color-accent-soft);
-  border-color: transparent;
-}
-
-.filter-bar--sidebar .filter-btn.is-active {
-  background: none;
-  color: var(--color-text);
-  box-shadow: none;
-}
-
-.filter-bar--sidebar .filter-btn.is-active:hover {
-  background: var(--color-accent-soft);
-}
-
-.filter-bar--sidebar .filter-btn.is-active::before {
-  content: '✓';
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-.filter-bar--sidebar .filter-meta {
-  margin-left: 0;
-}
+/* The sidebar variant (.filter-bar--sidebar) lives in research/filter-sidebar.css */
 
 /* ── Pagination (rendered by initFilters when data-page-size is set) ── */
 .pager {
@@ -492,32 +579,72 @@
 }
 
 .pager-btn {
-  min-width: 2.1rem;
-  padding: 0.35rem 0.6rem;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0.35rem 0.8rem;
   font-family: var(--font-body);
-  font-size: 0.85rem;
-  font-weight: 600;
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
   color: var(--color-text);
   cursor: pointer;
   transition: background var(--dur-1) var(--ease-out),
-              border-color var(--dur-1) var(--ease-out),
               color var(--dur-1) var(--ease-out);
 }
 
 .pager-btn:hover:not(:disabled) {
-  border-color: var(--color-accent);
+  background: var(--color-fill-hover);
 }
 
 .pager-btn.is-active {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
+  background: var(--color-accent-fill);
   color: var(--color-on-accent);
 }
 
 .pager-btn:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* =========================================================
+   Contrast modes (accessibility.md › Vision)
+   ========================================================= */
+
+/* Increased contrast: tokens are strengthened in tokens.css; controls also
+   get an outline (inset shadow: no layout shift, never fights the focus ring) */
+@media (prefers-contrast: more) {
+  .filter-search,
+  .filter-bar:not(.filter-bar--sidebar) .filter-btn,
+  .pager-btn,
+  .btn,
+  .social-link { box-shadow: inset 0 0 0 var(--border-w) var(--color-border-strong); }
+}
+
+/* Forced colours (Windows contrast themes): fills vanish, so every state
+   keeps a system-colour cue — selected = Highlight, controls = outlined */
+@media (forced-colors: active) {
+  .btn,
+  .filter-search,
+  .filter-btn,
+  .pager-btn,
+  .social-link,
+  .badge,
+  .capsule { border: var(--border-w) solid ButtonText; }
+
+  .filter-btn.is-active,
+  .filter-btn[aria-pressed="true"],
+  .pager-btn.is-active,
+  .btn-primary,
+  .badge-status-open,
+  .capsule--filled {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  .pager-btn:disabled { color: GrayText; border-color: GrayText; }
 }

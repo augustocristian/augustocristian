@@ -1,4 +1,4 @@
-// Publication view models: cards, detail overlays and homepage globe pins.
+// Publication view models: cards, detail overlays.
 import { localize } from '../i18n.js';
 import { escapeHtml, isEmpty, truncate } from '../richtext.js';
 import { parseBibtex, bibField } from '../bibtex.js';
@@ -6,30 +6,43 @@ import { loadIcon } from '../icons.js';
 import { readPublicationBib } from '../data.js';
 import { buildAuthors, dateFmtFor } from './shared.js';
 
+// Labels: PDF / arXiv are acronyms; the rest come from the i18n files.
 const PUB_LINK_TYPES = {
-  pdf:     { label: 'PDF',     icon: 'pdf' },
-  slides:  { label: 'Slides',  icon: 'slides' },
-  arxiv:   { label: 'arXiv',   icon: 'external-link' },
-  dataset: { label: 'Dataset', icon: 'dataset' },
-  code:    { label: 'Code',    icon: 'code' },
-  poster:  { label: 'Poster',  icon: 'poster' },
+  pdf:     { label: () => 'PDF',               icon: 'pdf' },
+  repo:    { label: (t) => t.pub_link_repository, icon: 'external-link' },
+  slides:  { label: (t) => t.pub_link_slides,  icon: 'slides' },
+  arxiv:   { label: () => 'arXiv',             icon: 'external-link' },
+  dataset: { label: (t) => t.pub_link_dataset, icon: 'dataset' },
+  code:    { label: (t) => t.pub_link_code,    icon: 'code' },
+  poster:  { label: (t) => t.pub_link_poster,  icon: 'poster' },
 };
 
-function makeLink(type, url) {
+function makeLink(type, url, t) {
   const { label, icon } = PUB_LINK_TYPES[type];
-  return { url, label, icon_svg: loadIcon(icon) };
+  return { url, label: label(t), icon_svg: loadIcon(icon) };
 }
 
-function buildPubLinks(pub, doi, bibLabel) {
+// A repository landing page (handle / DSpace record) is not a PDF: label it so.
+const isLandingPage = (url) => /hdl\.handle\.net|\/handle\//i.test(url) && !/\.pdf(\?|#|$)/i.test(url);
+
+// Language of a content field: the page language when a _es/_it variant exists,
+// otherwise the language the base text is written in (<field>_lang, default 'en').
+function fieldLang(pub, field, lang) {
+  if (lang !== 'en' && pub[`${field}_${lang}`]) return lang;
+  return pub[`${field}_lang`] || 'en';
+}
+
+function buildPubLinks(pub, doi, t) {
+  const bibLabel = t.pub_bibtex;
   const links = [];
   const yamlLinks = pub.links || {};
-  if (yamlLinks.pdf)     links.push(makeLink('pdf',     yamlLinks.pdf));
+  if (yamlLinks.pdf)     links.push(makeLink(isLandingPage(yamlLinks.pdf) ? 'repo' : 'pdf', yamlLinks.pdf, t));
   if (doi)               links.push({ url: `https://doi.org/${doi}`, label: 'DOI', icon_svg: loadIcon('external-link') });
-  if (yamlLinks.arxiv)   links.push(makeLink('arxiv',   yamlLinks.arxiv));
-  if (yamlLinks.slides)  links.push(makeLink('slides',  yamlLinks.slides));
-  if (yamlLinks.dataset) links.push(makeLink('dataset', yamlLinks.dataset));
-  if (yamlLinks.code)    links.push(makeLink('code',    yamlLinks.code));
-  if (yamlLinks.poster)  links.push(makeLink('poster',  yamlLinks.poster));
+  if (yamlLinks.arxiv)   links.push(makeLink('arxiv',   yamlLinks.arxiv, t));
+  if (yamlLinks.slides)  links.push(makeLink('slides',  yamlLinks.slides, t));
+  if (yamlLinks.dataset) links.push(makeLink('dataset', yamlLinks.dataset, t));
+  if (yamlLinks.code)    links.push(makeLink('code',    yamlLinks.code, t));
+  if (yamlLinks.poster)  links.push(makeLink('poster',  yamlLinks.poster, t));
   links.push({ url: `/cite/${pub.id}.bib`, label: bibLabel, icon_svg: loadIcon('download') });
   return links;
 }
@@ -54,6 +67,10 @@ export function buildPublicationViewModels(rawPubs, coauthors, projectsById, lan
     const bibTitle = bibField(bib, 'title');
     const bibVenue = bibField(bib, 'journal') ?? bibField(bib, 'booktitle');
     const abstract = localize(pub, 'abstract', lang);
+    const title = localize(pub, 'title', lang) || bibTitle;
+    const location = localize(pub, 'location', lang);
+    const venueName = localize(pub, 'venue_name', lang) || bibVenue;
+    const venueDisplay = isEmpty(location) ? venueName : `${venueName}, ${location}`;
     const abstractNorm = abstract ? abstract.trim().replace(/\s+/g, ' ') : '';
 
     // Sequential identifier embedded in venue_short, e.g. "(C1)" or "(J3)"
@@ -73,8 +90,12 @@ export function buildPublicationViewModels(rawPubs, coauthors, projectsById, lan
       year: String(new Date(pub.date).getUTCFullYear()),
       quartile,
       data_authors: (pub.authors || []).filter((a) => coauthors[a]).join(' '),
-      title: pub.title || bibTitle,
-      venue: isEmpty(pub.location) ? bibVenue : `${bibVenue}, ${pub.location}`,
+      title,
+      title_lang: fieldLang(pub, 'title', lang),
+      abstract_lang: fieldLang(pub, 'abstract', lang),
+      venue: venueDisplay,
+      venue_display: venueDisplay,
+      date_iso: new Date(pub.date).toISOString().slice(0, 7),
       venue_short: venueShortDisplay,
       date: pub.date,
       date_formatted: dateFmt.monthYear(pub.date),
@@ -84,12 +105,11 @@ export function buildPublicationViewModels(rawPubs, coauthors, projectsById, lan
       has_tags: (pub.tags || []).length > 0,
       tags: pub.tags || [],
       projects_html: projectsHtml(pub.projects, projectsById, prefix, t),
-      links: buildPubLinks(pub, bib.doi, t.pub_bibtex),
+      links: buildPubLinks(pub, bib.doi, t),
       featured: !!pub.featured,
       pub_page_url: `${prefix}publications/#${pub.id}`,
-      lat: pub.lat || null,
-      lng: pub.lng || null,
-      location_city: pub.location || '',
+      note: localize(pub, 'note', lang) || '',
+      note_href: pub.note_ref ? `${prefix}publications/#${pub.note_ref}` : '',
       core,
       has_core: !isEmpty(core),
       has_quartile: !isEmpty(quartile),
@@ -114,6 +134,7 @@ export function buildPublicationViewModels(rawPubs, coauthors, projectsById, lan
           .slice(0, 3)
           .map(({ p }) => ({
             title: p.title,
+            title_lang: p.title_lang,
             venue_short: p.venue_short,
             year: p.year,
             pub_page_url: p.pub_page_url,
@@ -147,25 +168,3 @@ export function buildPublicationViewModels(rawPubs, coauthors, projectsById, lan
   });
 }
 
-export function buildMapLocations(publications, prefix) {
-  const byKey = {};
-  for (const pub of publications) {
-    if (!pub.lat || !pub.lng) continue;
-    const key = `${pub.lat},${pub.lng}`;
-    if (!byKey[key]) {
-      byKey[key] = { lat: pub.lat, lng: pub.lng, date: pub.date, items: [] };
-    } else if (pub.date < byKey[key].date) {
-      // Keep earliest date for progressive-reveal ordering
-      byKey[key].date = pub.date;
-    }
-    const label = (pub.venue_short || '').replace(/\s*\([^)]*\)/g, '').trim();
-    const city = (pub.location_city || '').split(',')[0].trim();
-    byKey[key].items.push({
-      label,
-      year: pub.year,
-      city,
-      url: `${prefix}publications/#${pub.id}`,
-    });
-  }
-  return Object.values(byKey);
-}
