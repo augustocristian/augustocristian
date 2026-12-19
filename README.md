@@ -11,55 +11,34 @@
   <a href="https://twitter.com/August0cristian"><img src="https://img.shields.io/badge/X-000000?style=for-the-badge&logo=x&logoColor=white" alt="X"></a>
 </p>
 
-<table align="center">
-  <tr>
-    <td align="center" valign="middle" width="200"><a href="https://giis.uniovi.es"><img src="assets/logos/giis.svg" height="90" alt="GIIS - Software Engineering Research Group"></a></td>
-    <td align="center" valign="middle" width="200"><a href="https://www.isti.cnr.it/en/research/laboratories/20/Software_Engineering_&_Dependable_Computing_SEDC"><img src="assets/logos/sedc.svg" height="75" alt="SEDC Lab"></a></td>
-    <td align="center" valign="middle" width="200"><a href="https://www.uniovi.es/en/"><img src="assets/logos/uniovi.svg" height="90" alt="University of Oviedo"></a></td>
-    <td align="center" valign="middle" width="200"><a href="https://www.isti.cnr.it/en/"><img src="assets/logos/isti-cnr.svg" height="82" alt="ISTI-CNR"></a></td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://giis.uniovi.es"><img src="assets/logos/giis.svg" height="90" align="middle" alt="GIIS"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.isti.cnr.it/en/research/laboratories/20/Software_Engineering_&_Dependable_Computing_SEDC"><img src="assets/logos/sedc.svg" height="75" align="middle" alt="SEDC Lab"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.uniovi.es/en/"><img src="assets/logos/uniovi.svg" height="90" align="middle" alt="University of Oviedo"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.isti.cnr.it/en/"><img src="assets/logos/isti-cnr.svg" height="82" align="middle" alt="ISTI-CNR"></a>&nbsp;&nbsp;&nbsp;
+</p>
 
 ## Tools
 
-<table align="center">
-  <tr>
-    <td align="center" valign="middle" width="200"><a href="https://github.com/giis-uniovi/retorch"><img src="assets/projects/retorch-icon.svg" height="60" alt="RETORCH"></a></td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="200"><b>RETORCH Tool</b><br><sub>Resource-aware end-to-end test orchestration</sub></td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://github.com/giis-uniovi/retorch"><img src="assets/cards/tool-retorch.svg" alt="RETORCH Tool"></a>
+</p>
 
 ## Demonstrators & Benchmarks
 
 Systems and benchmarks I use in my research on end-to-end testing, from newest to oldest.
 
-<table align="center">
-  <tr>
-    <td align="center" valign="middle" width="200"><a href="https://github.com/giis-uniovi"><img src="assets/projects/giis-e2ebench-icon.svg" width="160" alt="GIIS E2E Bench"></a></td>
-    <td align="center" valign="middle" width="200"><a href="https://github.com/giis-uniovi/retorch-st-petclinic"><img src="assets/projects/petclinic-icon.svg" height="40" alt="Petclinic"></a></td>
-    <td align="center" valign="middle" width="200"><a href="https://github.com/giis-uniovi/retorch-st-socialnetwork"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/deathstar-icon-light.svg"><img src="assets/projects/deathstar-icon.svg" height="50" alt="SocialNetwork (DeathStar)"></picture></a></td>
-    <td align="center" valign="middle" width="200"><a href="https://github.com/giis-uniovi/retorch-st-eShopContainers"><img src="assets/projects/eshoponcontainers-icon.svg" width="160" alt="eShopOnContainers"></a></td>
-    <td align="center" valign="middle" width="200"><a href="https://github.com/giis-uniovi/retorch-st-fullteaching"><img src="assets/projects/fullteaching-icon.svg" width="160" alt="FullTeaching"></a></td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="200"><b>GIISE2EBench</b><br><sub>2027</sub></td>
-    <td align="center" valign="top" width="200"><b>Petclinic</b><br><sub>2026</sub></td>
-    <td align="center" valign="top" width="200"><b>SocialNetwork</b><br><sub>2026</sub></td>
-    <td align="center" valign="top" width="200"><b>eShopOnContainers</b><br><sub>2024</sub></td>
-    <td align="center" valign="top" width="200"><b>FullTeaching</b><br><sub>2023</sub></td>
-  </tr>
-</table>
-
+<p align="center">
+  <a href="https://github.com/giis-uniovi"><img src="assets/cards/demo-giis-e2ebench.svg" alt="GIISE2EBench"></a>
+  <a href="https://github.com/giis-uniovi/retorch-st-petclinic"><img src="assets/cards/demo-petclinic.svg" alt="Petclinic"></a>
+  <a href="https://github.com/giis-uniovi/retorch-st-socialnetwork"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/demo-deathstar-dark.svg"><img src="assets/cards/demo-deathstar.svg" alt="SocialNetwork"></picture></a>
+  <a href="https://github.com/giis-uniovi/retorch-st-eShopContainers"><img src="assets/cards/demo-eshoponcontainers.svg" alt="eShopOnContainers"></a>
+  <a href="https://github.com/giis-uniovi/retorch-st-fullteaching"><img src="assets/cards/demo-fullteaching.svg" alt="FullTeaching"></a>
+</p>
 
 ## Academic Resources
 
-<table align="center">
-  <tr>
-    <td align="center" valign="middle" width="260"><a href="https://github.com/augustocristian/dissertation-template"><img src="assets/projects/dissertation-template-logo.svg" height="45" alt="Dissertation Template"></a></td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="260"><b>LaTeX Dissertation<br>Template</b></td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://github.com/augustocristian/dissertation-template"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/res-dissertation-dark.svg"><img src="assets/cards/res-dissertation.svg" alt="LaTeX Dissertation Template"></picture></a>
+  <a href="https://github.com/augustocristian/samples-python-template"><img src="assets/cards/res-python.svg" alt="Python Template"></a>
+</p>
