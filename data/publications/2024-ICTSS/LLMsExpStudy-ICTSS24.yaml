@@ -4,6 +4,8 @@ date: 2025-01-25
 venue_short: "ICTSS24 (C8)"
 core: "B"
 location: "London, United Kingdom"
+location_es: "Londres, Reino Unido"
+location_it: "Londra, Regno Unito"
 abstract: >-
   Large language models (LLMs) based on transformer architecture have revolutionized natural
   language processing (NLP), demonstrating excellent capabilities in understanding and
@@ -29,5 +31,3 @@ links:
   dataset: "https://zenodo.org/records/13761150"
   slides: "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/76363/2024_10_ICTSS_Presentation.pdf?sequence=6&isAllowed=y"
 projects: [equavel]
-lat: 51.5074
-lng: -0.1278

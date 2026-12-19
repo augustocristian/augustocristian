@@ -9,7 +9,7 @@
 # titulaciones son una lista dentro de ella.
 #
 # COMPROBACIÓN: la suma de `hours` de cada curso cuadra con la columna
-# «Horas Curso» del certificado, que se guarda en `official_total` para que
+# "Horas Curso" del certificado, que se guarda en `official_total` para que
 # cualquier cambio futuro se pueda validar contra el documento original.
 #   2019-2020 157.0 · 2020-2021 225.0 · 2022-2023 230.6 · 2023-2024 231.6
 #   2024-2025 221.0 · 2025-2026 186.0 · 2026-2027 166.0 (programada)
@@ -21,33 +21,55 @@ institution: "Universidad de Oviedo"
 
 # Nombre corto de cada titulación, para las etiquetas del gráfico.
 degrees:
-  giisw:      { short: "Ing. Informática del Software",      level: grado,  full: "Grado en Ingeniería Informática del Software" }
-  giitin:     { short: "Ing. Informática en TI",             level: grado,  full: "Grado en Ingeniería Informática en Tecnologías de la Información" }
-  pceo:       { short: "PCEO Software + Matemáticas",        level: grado,  full: "PCEO Grado en Ingeniería Informática del Software / Grado en Matemáticas" }
-  master_ii:  { short: "Máster Ing. Informática",            level: master, full: "Máster Universitario en Ingeniería Informática por la Universidad de Oviedo" }
-  mecanica:   { short: "Ing. Mecánica",                      level: grado,  full: "Grado en Ingeniería Mecánica" }
-  electrica:  { short: "Ing. Eléctrica",                     level: grado,  full: "Grado en Ingeniería Eléctrica" }
-  quimica:    { short: "Ing. Química Industrial",            level: grado,  full: "Grado en Ingeniería Química Industrial" }
-  electronica: { short: "Ing. Electrónica Industrial",        level: grado,  full: "Grado en Ingeniería Electrónica Industrial y Automática" }
-  organizacion: { short: "Ing. Organización Industrial",      level: grado,  full: "Grado en Ingeniería de Organización Industrial" }
-  industriales: { short: "Ing. Tecnologías Industriales",     level: grado,  full: "Grado en Ingeniería de Tecnologías Industriales" }
-  telecom:    { short: "Ing. Tecnologías y Servicios de Telecom.", level: grado, full: "Grado en Ingeniería en Tecnologías y Servicios de Telecomunicación" }
-  gap:        { short: "Gestión y Admón. Pública (online)",  level: grado,  full: "Grado en Gestión y Administración Pública (On line)" }
+  giisw:      { short: "Ing. Informática del Software", short_en: "BSc Computer Science – Software Eng.", short_it: "Laurea in Ing. Informatica del Software",      school: eii, level: grado,  full: "Grado en Ingeniería Informática del Software", full_en: "Bachelor's Degree in Computer Science - Software Engineering", full_it: "Laurea in Ingegneria Informatica del Software" }
+  giitin:     { short: "Ing. Informática en TI", short_en: "BSc Informatics Eng. in IT", short_it: "Laurea in Ing. Informatica nelle Tecnologie dell'Informazione",             school: epi, level: grado,  full: "Grado en Ingeniería Informática en Tecnologías de la Información", full_en: "Degree in Informatics Engineering in Information Technology", full_it: "Laurea in Ingegneria Informatica nelle Tecnologie dell'Informazione" }
+  pceo:       { short: "PCEO Software + Matemáticas", short_en: "PCEO Software + Mathematics", short_it: "PCEO Software + Matematica",        school: eii, level: grado,  full: "PCEO Grado en Ingeniería Informática del Software / Grado en Matemáticas", full_en: "Double Degree (PCEO) in Software Engineering / Mathematics", full_it: "Doppia laurea (PCEO) in Ingegneria Informatica del Software / Matematica" }
+  master_ii:  { short: "Máster Ing. Informática", short_en: "MSc Computer Engineering", short_it: "Laurea magistrale in Ing. Informatica",            school: epi, level: master, full: "Máster Universitario en Ingeniería Informática por la Universidad de Oviedo", full_en: "Master's Degree in Computer Engineering, University of Oviedo", full_it: "Laurea Magistrale in Ingegneria Informatica, Università di Oviedo" }
+  mecanica:   { short: "Ing. Mecánica", short_en: "Mechanical Eng.", short_it: "Ing. Meccanica",                      school: epi, level: grado,  full: "Grado en Ingeniería Mecánica", full_en: "Bachelor's Degree in Mechanical Engineering", full_it: "Laurea in Ingegneria Meccanica" }
+  electrica:  { short: "Ing. Eléctrica", short_en: "Electrical Eng.", short_it: "Ing. Elettrica",                     school: epi, level: grado,  full: "Grado en Ingeniería Eléctrica", full_en: "Bachelor's Degree in Electrical Engineering", full_it: "Laurea in Ingegneria Elettrica" }
+  quimica:    { short: "Ing. Química Industrial", short_en: "Industrial Chemical Eng.", short_it: "Ing. Chimica Industriale",            school: epi, level: grado,  full: "Grado en Ingeniería Química Industrial", full_en: "Bachelor's Degree in Industrial Chemical Engineering", full_it: "Laurea in Ingegneria Chimica Industriale" }
+  electronica: { short: "Ing. Electrónica Industrial", short_en: "Industrial Electronics Eng.", short_it: "Ing. Elettronica Industriale",        school: epi, level: grado,  full: "Grado en Ingeniería Electrónica Industrial y Automática", full_en: "Bachelor's Degree in Industrial Electronics and Automation Engineering", full_it: "Laurea in Ingegneria Elettronica Industriale e Automatica" }
+  organizacion: { short: "Ing. Organización Industrial", short_en: "Industrial Organization Eng.", short_it: "Ing. dell'Organizzazione Industriale",      school: epi, level: grado,  full: "Grado en Ingeniería de Organización Industrial", full_en: "Bachelor's Degree in Industrial Organization Engineering", full_it: "Laurea in Ingegneria dell'Organizzazione Industriale" }
+  industriales: { short: "Ing. Tecnologías Industriales", short_en: "Industrial Technologies Eng.", short_it: "Ing. delle Tecnologie Industriali",     school: epi, level: grado,  full: "Grado en Ingeniería de Tecnologías Industriales", full_en: "Bachelor's Degree in Industrial Technologies Engineering", full_it: "Laurea in Ingegneria delle Tecnologie Industriali" }
+  telecom:    { short: "Ing. Tecnologías y Servicios de Telecom.", short_en: "Telecom. Technologies & Services Eng.", short_it: "Ing. delle Tecnologie e dei Servizi di Telecom.", school: epi, level: grado, full: "Grado en Ingeniería en Tecnologías y Servicios de Telecomunicación", full_en: "Bachelor's Degree in Telecommunication Technologies and Services Engineering", full_it: "Laurea in Ingegneria delle Tecnologie e dei Servizi di Telecomunicazione" }
+  gap:        { short: "Gestión y Admón. Pública (online)", short_en: "BSc Public Admin. & Management (online)", short_it: "Laurea in Gestione e Amm. Pubblica (online)",  school: uniovi, level: grado,  full: "Grado en Gestión y Administración Pública (On line)", full_en: "Bachelor's Degree in Public Administration and Management (online)", full_it: "Laurea in Gestione e Amministrazione Pubblica (online)" }
 
-# Degrees that are only ever reached by the SAME shared delivery, and so behave
-# as one audience rather than several. Collapsed into a single row by default:
-# six identical rows say nothing that one row does not, and their 6-way tie at
-# 173 h made any "top N" cut arbitrary. Expanding a chart splits them again.
-#
-# Grouping also fixes a real double count: full attribution charged the same
-# 173 h to each of the six. Mapping a delivery's degrees through the group and
-# de-duplicating counts it once.
+# Agrupación de titulaciones para las etiquetas de la página Experiencia (no afecta a las horas).
 degree_groups:
-  rama_industrial:
-    short: "Ing. Industriales"
-    full: "Grados de la rama industrial: Mecánica, Eléctrica, Química Industrial, Electrónica Industrial y Automática, Organización Industrial y Tecnologías Industriales"
-    level: grado
-    members: [mecanica, electrica, quimica, electronica, organizacion, industriales]
+  industrial: { members: [mecanica, electrica, quimica, electronica, organizacion, industriales], short: "Grados de ingeniería industrial", short_en: "Industrial engineering degrees", short_it: "Lauree in ingegneria industriale" }
+
+# Escuela/centro de cada titulación y asignatura (icono + nombre en la página de docencia).
+schools:
+  eii:    { logo: "img/org/org-eii.svg" }
+  epi:    { logo: "img/org/org-epigijon.svg" }
+  uniovi: { logo: "img/org/org-uniovi.svg" }
+
+subject_schools:
+  "Administración de Sistemas y Redes": eii
+  "Arquitectura del Software": eii
+  "Aspectos Sociales, Legales, Éticos y Profesionales de la Informática": eii
+  "Bases de Datos": epi
+  "Calidad, Validación y Verificación del Software": eii
+  "Fundamentos de Informática": epi
+  "Gestión de la Información y Documentación Administrativa": uniovi
+  "Ingeniería del Proceso Software": eii
+  "Sistemas Operativos": epi
+  "Sistemas de Información": epi
+  "Tecnologías Web": epi
+
+# Nombre de cada asignatura en inglés e italiano (el español es el oficial del certificado).
+subject_names:
+  "Administración de Sistemas y Redes": { en: "System Administration & Networks", it: "Amministrazione di Sistemi e Reti" }
+  "Arquitectura del Software": { en: "Software Architecture", it: "Architettura del Software" }
+  "Aspectos Sociales, Legales, Éticos y Profesionales de la Informática": { en: "Social, Legal, Ethical & Professional Issues in Computing", it: "Aspetti Sociali, Legali, Etici e Professionali dell'Informatica" }
+  "Bases de Datos": { en: "Databases", it: "Basi di Dati" }
+  "Calidad, Validación y Verificación del Software": { en: "Quality, Validation & Verification of Software", it: "Qualità, Validazione e Verifica del Software" }
+  "Fundamentos de Informática": { en: "Computing Fundamentals", it: "Fondamenti di Informatica" }
+  "Gestión de la Información y Documentación Administrativa": { en: "Administrative Information and Documentation Management", it: "Gestione dell'Informazione e della Documentazione Amministrativa" }
+  "Ingeniería del Proceso Software": { en: "Software Engineering Process", it: "Ingegneria del Processo Software" }
+  "Sistemas Operativos": { en: "Operating Systems", it: "Sistemi Operativi" }
+  "Sistemas de Información": { en: "Information Systems", it: "Sistemi Informativi" }
+  "Tecnologías Web": { en: "Web Technologies", it: "Tecnologie Web" }
 
 courses:
   - year: "2026-2027"

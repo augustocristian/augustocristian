@@ -2,8 +2,11 @@ type: conference
 authors: [augusto]
 date: 2020-07-06
 venue_short: "ICSE20 (C4)"
+venue_name: "42nd ACM/IEEE International Conference on Software Engineering: Companion (ICSE-Companion 2020)"
 core: "A*"
 location: "Seoul, South Korea"
+location_es: "Seúl, Corea del Sur"
+location_it: "Seul, Corea del Sud"
 abstract: >-
   Virtualization and containerization have been two disruptive technologies in the past few
   years. Both technologies have allowed isolating the applications with fewer resources and
@@ -21,8 +24,6 @@ abstract: >-
 tags: [Orchestration, End-to-End testing, Efficient use of resources, Containerization]
 featured: false
 links:
-  pdf: "http://hdl.handle.net/10651/58377"
+  pdf: "https://hdl.handle.net/10651/58377"
   poster: "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/58377/2020_07_ICSE20_RETORCH_Poster.pdf?sequence=6&isAllowed=y"
 projects: [testbus]
-lat: 37.5665
-lng: 126.9780

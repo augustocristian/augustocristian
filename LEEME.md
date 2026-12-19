@@ -1,9 +1,8 @@
 # 1. About this project
 This website is built with [Astro](https://astro.build): content lives as YAML files under
-`data/` (and teaching sessions as Markdown/MDX under `src/content/teaching/`), rendered
-through Astro components (`src/components/`, `src/pages/`) into plain HTML/CSS/JS in
+`data/`, rendered through Astro components (`src/components/`, `src/pages/`) into plain HTML/CSS/JS in
 `dist/`. See [CLAUDE.md](CLAUDE.md) for the full architecture and a guide to adding new
-publications, talks, projects, education/experience entries, etc.
+publications, projects, education/experience entries, etc.
 
 # 2. Modify the website content and preview it locally
 1. Install [Node.js](https://nodejs.org/) (v22 or later).
@@ -23,5 +22,5 @@ Alternatively, build the production site with `npm run build` and preview the re
 site at http://localhost:8080.
 
 # 3. Deployment
-Pushing to `main` triggers `.github/workflows/publish.yaml`, which runs `npm run build` and
-deploys `dist/` to GitHub Pages. Netlify builds with the same command (see `netlify.toml`).
+Pushing to `main` triggers `.github/workflows/publish.yaml`, which runs `npm run build` and `npm run check`
+(data and build checks) and deploys `dist/` to GitHub Pages. Netlify builds with the same command (see `netlify.toml`).

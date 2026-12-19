@@ -25,13 +25,13 @@ const pubAuthorKeys = new Set(allPublications.flatMap((p) => p.data_authors.spli
 const filterYears = [...new Set(allPublications.map((p) => p.year))].sort((a, b) => Number(b) - Number(a));
 const filterQuartiles = ['Q1', 'Q2', 'Q3', 'Q4'].filter((q) => allPublications.some((p) => p.quartile === q));
 const filterAuthorsList = Object.keys(coauthors)
-  .filter((key) => pubAuthorKeys.has(key))
+  .filter((key) => key !== 'augusto' && pubAuthorKeys.has(key))   // the owner is on every paper: filtering by him is a no-op
   .map((key) => ({ key, ...buildAuthor(coauthors, key) }));
 
 const filterGroups = [
-  { label: t.filter_year, filter: 'year',
+  { label: t.filter_year, filter: 'year', display: 'chips',
     options: filterYears.map((y) => ({ value: y, label: y })) },
-  { label: t.filter_type, filter: 'type',
+  { label: t.filter_type, filter: 'type', display: 'segmented',
     options: [
       { value: 'journal', label: t.filter_type_journal },
       { value: 'conference', label: t.filter_type_conference },
@@ -39,14 +39,14 @@ const filterGroups = [
   { label: t.filter_authors, filter: 'authors', kind: 'author',
     options: filterAuthorsList.map((a) => ({ value: a.key, label: a.name, avatar_path: a.avatar_path, initials: a.initials })) },
   ...(filterQuartiles.length > 0
-    ? [{ label: t.filter_quartile, filter: 'quartile',
+    ? [{ label: t.filter_quartile, filter: 'quartile', display: 'segmented',
          options: filterQuartiles.map((q) => ({ value: q, label: q })) }]
     : []),
 ];
 ---
 <BaseLayout lang={lang} t={t} pagePath="publications/" title={t.page_pubs_heading} description={t.meta_desc_publications}>
 <main id="main">
-  <PageHeader eyebrow={t.page_pubs_eyebrow} heading={t.page_pubs_heading} description={t.page_pubs_desc} />
+  <PageHeader heading={t.page_pubs_heading} description={t.page_pubs_desc} />
 
   <section class="section">
     <div class="container">
@@ -54,30 +54,36 @@ const filterGroups = [
 
         <aside class="pub-filters">
           <FilterBar variant="sidebar" heading={t.filters_heading} showCount={false} pageSize={10}
+                     searchable searchField="search" searchPlaceholder={t.filter_search}
                      groups={filterGroups} target="#pub-list" total={allPublications.length}
-                     resetLabel={t.filter_reset} />
+                     resetLabel={t.filter_reset} collapseAfter={6}
+                     showAllLabel={t.filter_show_all} showLessLabel={t.filter_show_less} skipLabel={t.skip_to_results} />
         </aside>
 
         <div class="pub-results">
-          <div id="pub-list">
-            {allPublications.map((pub) => (
-              <div class="pub-item" data-filter-item
-                   data-year={pub.year}
-                   data-type={pub.type}
-                   data-authors={pub.data_authors}
-                   data-quartile={pub.quartile}>
-                <PubCard pub={pub} t={t} />
-                <PubDetailTemplate pub={pub} t={t} />
-              </div>
-            ))}
+          <p class="filter-results-line" id="publications-results" tabindex="-1" data-count-for="#pub-list" role="status">
+            {t.filter_showing} <strong class="filter-range">1–{Math.min(10, allPublications.length)}</strong> {t.filter_of} <strong class="filter-count-n">{allPublications.length}</strong> {t.filter_results}
+          </p>
+          <p class="pub-indicators-note">{t.pub_indicators_note}</p>
+          <div class="pub-list-surface">
+            <div id="pub-list">
+              {allPublications.map((pub) => (
+                <div class="pub-item" data-filter-item
+                     data-year={pub.year}
+                     data-type={pub.type}
+                     data-authors={pub.data_authors}
+                     data-quartile={pub.quartile}
+                     data-search={[pub.title, pub.venue, pub.venue_short, pub.identifier, pub.year, ...pub.tags, ...pub.authors.map((a) => a.name)].join(' ').toLowerCase()}>
+                  <PubCard pub={pub} t={t} />
+                  <PubDetailTemplate pub={pub} t={t} />
+                </div>
+              ))}
+            </div>
+            <p class="pub-empty" data-empty-for="#pub-list" role="status" hidden>{t.filter_no_results}</p>
           </div>
-          <div class="pub-results-footer">
-            <p class="filter-results-line" data-count-for="#pub-list">
-              {t.filter_showing} <strong class="filter-range">1–{Math.min(10, allPublications.length)}</strong> {t.filter_of} <strong class="filter-count-n">{allPublications.length}</strong> {t.filter_results}
-            </p>
-            <nav class="pager" data-pager-for="#pub-list" aria-label={t.pager_aria}
-                 data-label-next={t.pager_next} data-label-last={t.pager_last}></nav>
-          </div>
+          <nav class="pager" data-pager-for="#pub-list" aria-label={t.pager_aria}
+               data-label-next={t.pager_next} data-label-last={t.pager_last}
+               data-label-prev={t.pager_prev} data-label-first={t.pager_first} data-label-page={t.pager_page}></nav>
         </div>
 
       </div>
@@ -87,9 +93,11 @@ const filterGroups = [
 
 <!-- Publication detail dialog (native <dialog> for built-in accessibility) -->
 <dialog id="pub-overlay" class="pub-overlay" aria-label={t.pub_overlay_aria}>
-  <button class="pub-overlay-close" id="pub-overlay-close" aria-label={t.pub_detail_close}>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-  </button>
+  <div class="pub-overlay-bar">
+    <button type="button" class="pub-overlay-close" id="pub-overlay-close" aria-label={t.pub_detail_close}>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
   <div class="pub-overlay-body" id="pub-overlay-body"></div>
 </dialog>
 </BaseLayout>

@@ -1,10 +1,81 @@
 /* =========================================================
-   Publications page layout — filter sidebar (left on desktop,
-   stacked on top on small screens) + flat result list.
+   Publications — a calm reference list (lists-and-tables.md › Style:
+   grouped list, hairline rows, succinct text), an inset sidebar of
+   filters (search-fields.md: inline field above the list it searches;
+   segmented-controls.md: equal segments, short noun labels) and a
+   detail sheet (sheets.md / modality.md: scoped task, obvious exit).
+   Depends on the core tokens; nothing here hardcodes a colour.
+   ========================================================= */
+
+/* ── Author chips: comma lives INSIDE the unbreakable chip ───────────
+   An avatar is an atomic inline, so a comma left outside could wrap to
+   the next line (", [avatar] Name"). Chip = avatar + name + comma, one
+   non-breaking unit; the plain space between chips is the only break. */
+.author-chip { white-space: nowrap; }
+.author-name { white-space: nowrap; }
+.pub-authors {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-subhead);
+  line-height: 1.9;                      /* room for the avatars, no cramped lines */
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.pub-authors .author-avatar { width: 1.375rem; height: 1.375rem; }
+.pub-authors strong { color: var(--color-text); font-weight: 600; }
+.pub-authors a {
+  color: inherit;
+  text-decoration: none;
+  position: relative; z-index: 1;        /* stay above the stretched row button */
+}
+.pub-authors a:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 0.2em; }
+
+.pub-venue {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+}
+.pub-date {
+  margin-left: 0.5rem;                   /* its own <time>, no " — " join */
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ── Card head (shared with the homepage cards): the title leads; the venue
+   line follows the authors and the classification capsules close the row ── */
+.pub-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.pub-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.pub-meta .pub-badges { justify-content: flex-start; gap: 0.375rem; }
+@media (min-width: 45.0625em) {
+  .pub-card .pub-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+  .pub-card .pub-meta .pub-badges { justify-content: flex-end; }
+}
+.pub-card-head :is(h2, h3) {
+  margin: 0;
+  width: 100%;
+}
+
+/* =========================================================
+   Page layout
    ========================================================= */
 .pub-layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 17.5rem minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
 }
@@ -12,379 +83,347 @@
 .pub-filters {
   position: sticky;
   top: calc(var(--header-height) + var(--space-4));
+  max-height: calc(100dvh - var(--header-height) - var(--space-5));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0.25rem;                      /* room for focus rings */
+  margin: -0.25rem;
 }
+
+/* Medium and compact: one column; the search + Filters pill stay pinned under the header */
+@media (max-width: 56.25em) {
+  .pub-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .pub-layout .pub-filters {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 5;
+    max-height: none;
+    overflow: visible;
+    margin: 0 calc(var(--space-4) * -1);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-bg);
+  }
+  /* Anchors and focus must clear the header AND the pinned bar (A11Y-10) */
+  html:has(.pub-layout) { scroll-padding-top: calc(var(--header-height) + 4.75rem + var(--space-3)); }
+}
+
+/* Short windows (landscape phones, 400 % zoom): sticky chrome would cover most of
+   the page, so it scrolls away instead (WCAG 1.4.10 Reflow, A11Y-09) */
+@media (max-height: 40em) {
+  .pub-layout .pub-filters { position: static; }
+  html:has(.pub-layout) { scroll-padding-top: calc(var(--header-height) + var(--space-3)); }
+}
+
+/* The filter sidebar (.filter-bar--sidebar, search, facets, phone panel) lives in research/filter-sidebar.css */
 
 /* =========================================================
-   Publication list — flat rows separated by hairlines
+   Result list — one grouped surface, hairline rows
    ========================================================= */
-#pub-list {
-  display: flex;
-  flex-direction: column;
-  scroll-margin-top: calc(var(--header-height) + var(--space-4));
+.pub-results { min-width: 0; }
+
+.filter-results-line {
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-2);
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
+.filter-results-line strong { font-weight: 600; color: var(--color-text); }
+
+.pub-list-surface {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+@media (prefers-contrast: more) {
+  .pub-list-surface { outline: var(--border-w) solid var(--color-border-strong); outline-offset: -1px; }
+}
+
+/* #pub-list is a .grouped list (core/components.css): its 1px gap is the
+   hairline, so a row hidden by a filter or the pager leaves no stray rule. */
+
 
 .pub-item {
-  border-bottom: var(--border-w) solid var(--color-border);
-  padding-block: var(--space-5);
-  transition: border-color var(--dur-1) var(--ease-out);
+  position: relative;                   /* containing block of the stretched .pub-open */
+  padding: var(--space-5) var(--space-6);
+  transition: background var(--dur-1) var(--ease-out);
 }
+.pub-item:hover .pub-card :is(h2, h3) { color: var(--color-accent); }
 
-.pub-item:hover {
-  border-bottom-color: var(--color-border-strong);
-}
-
-.pub-item:first-child {
-  padding-top: 0;
-}
-
-/* Rows open the detail overlay on click — highlight the title on hover */
+.pub-card { position: static; }
 .pub-card :is(h2, h3) {
-  font-size: var(--step-1);
   transition: color var(--dur-1) var(--ease-out);
 }
 
-.pub-card:hover :is(h2, h3) {
-  color: var(--color-accent);
+/* The title is the row's real button; ::after stretches it over the whole row */
+.pub-open {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pub-open::after { content: ''; position: absolute; inset: 0; }
+.pub-open:focus-visible { outline: none; }
+.pub-open:focus-visible::after {
+  outline: 3px solid var(--color-ring);
+  outline-offset: -3px;
+  border-radius: var(--radius-lg);
 }
 
-.pub-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.4rem;
-}
+/* Quiet tags */
+.pub-card .tag-row { gap: 0.375rem; margin: var(--space-3) 0 0; }
+.pub-card .tag { font-weight: 400; }   /* muted capsule (components.css) */
 
-.pub-card-head :is(h2, h3) {
-  flex: 1;
-  min-width: 0;
-  margin-bottom: 0;
-}
-
-/* ── Author line (chip primitives live in core/components.css) ── */
-.pub-authors {
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.pub-authors a {
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent-2);
-}
-
-/* ── Venue & abstract ─────────────────────────────────── */
-.pub-venue {
-  color: var(--color-text-muted);
-  font-style: italic;
-  margin-bottom: 0.75rem;
-}
-
-.pub-abstract-details {
-  margin-bottom: 0.75rem;
-}
-
+/* Abstract disclosure: plain text action with a drawn chevron */
+.pub-abstract-details { margin: var(--space-2) 0 0; position: relative; z-index: 1; }
 .pub-abstract-details summary {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 2rem;
   cursor: pointer;
   list-style: none;
-  font-weight: 600;
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  color: var(--color-accent);
   user-select: none;
 }
+.pub-abstract-details summary::-webkit-details-marker { display: none; }
+.pub-abstract { max-width: 68ch; margin: var(--space-2) 0 0; font-size: var(--text-subhead); line-height: 1.6; color: var(--color-text-muted); }
 
-.pub-abstract-details summary::-webkit-details-marker {
-  display: none;
+.pub-projects { margin: var(--space-3) 0 0; font-size: var(--step--1); color: var(--color-text-muted); }
+.pub-projects a { position: relative; z-index: 1; color: var(--color-accent); }
+
+/* Link buttons: neutral pills (ART-04); 36px drawn, 44px hit area (::after).
+   Fill ground, text colour, muted icon; the accent appears on hover only. */
+.pub-card .btn-row { gap: var(--space-2); margin-top: var(--space-4); }
+.pub-card .btn {
+  position: relative;
+  z-index: 1;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.9rem;
+  font-size: var(--step--1);
+  background: var(--color-fill);
+  color: var(--color-text);
 }
+.pub-card .btn svg { color: var(--color-text-muted); transition: color var(--dur-1) var(--ease-out); }
+.pub-card .btn:hover { background: var(--color-fill-hover); color: var(--color-accent); }
+.pub-card .btn:hover svg { color: inherit; }
+.pub-card .btn::after { content: ''; position: absolute; inset: -0.3125rem -0.125rem; }
 
-.pub-abstract-details summary::before {
-  content: "▶";
-  font-size: 0.65rem;
-  transition: transform var(--dur-2) var(--ease-out);
-  color: var(--color-accent);
-}
-
-.pub-abstract-details[open] summary::before {
-  transform: rotate(90deg);
-}
-
-.pub-abstract {
-  margin-top: 0.5rem;
-  margin-bottom: 0;
-}
-
-/* =========================================================
-   Results footer — range line + pagination
-   ========================================================= */
-.pub-results-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
-}
-
-.filter-results-line {
-  font-size: 0.9rem;
-  color: var(--color-text-muted);
+/* Empty state */
+.pub-empty {
   margin: 0;
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+  color: var(--color-text-muted);
 }
+.pub-empty[hidden] { display: none; }
+
+/* Pagination — round page buttons, centred under the list */
+.pager { justify-content: center; margin-top: var(--space-5); }
+.pager[hidden] { display: none; }
+
+/* Home: cards that reuse the head keep the same rhythm */
+.card-link .pub-authors { margin-top: var(--space-2); }
+.feature-grid .pub-venue { margin-bottom: var(--space-3); }
 
 /* =========================================================
-   Publication detail <dialog>
+   Detail sheet (<dialog>)
+   Desktop: centred 28px-radius sheet. ≤720px: bottom sheet, full width.
+   Bar = the only chrome: a 44px close control; Esc and a tap on the dim
+   scrim also dismiss. Focus is trapped natively by showModal().
    ========================================================= */
 .pub-overlay {
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
+  width: min(42.5rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: min(88dvh, 52rem);
   padding: 0;
-  max-width: 720px;
-  width: calc(100% - 2rem);
-  max-height: 88vh;
-  overflow-y: auto;
+  border: var(--border-w) solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg);              /* grouped ground; rows are --color-surface */
+  color: var(--color-text);
   box-shadow: var(--shadow-3);
-  /* Remove default UA dialog positioning so browser centers it */
+  overflow: hidden;
 }
+.pub-overlay[open] { display: flex; flex-direction: column; }
 
 .pub-overlay::backdrop {
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: var(--scrim);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .pub-overlay::backdrop {
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pub-overlay::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--scrim-solid); }
 }
 
-/* Open/close animation — pure CSS progressive enhancement via
-   @starting-style + allow-discrete; browsers without support keep
-   the instant open/close. Uses `transform`, not `translate`: the
-   dialog has no hover lift, so the motion contract is untouched. */
+.pub-overlay-bar {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-3) 0;
+}
+.pub-overlay-close {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-fill);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out);
+}
+.pub-overlay-close:hover { background: var(--color-fill-hover); color: var(--color-text); }
+.pub-overlay-close:active { opacity: 0.7; }
+.pub-overlay-close svg { width: 1.1rem; height: 1.1rem; }
+
+.pub-overlay-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-6) var(--space-6);
+}
+
+.pub-detail-head { margin-bottom: var(--space-5); }
+.pub-detail-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: var(--space-3); }
+.pub-detail-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.pub-detail .pub-authors { margin-top: var(--space-3); }
+.pub-detail-venue { margin-top: var(--space-2); }
+
+.pub-detail-section { margin-top: var(--space-5); }
+.pub-detail-section-head {
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+
+/* Grouped rows: .sheet-group is a .grouped list (core/components.css) */
+.pub-detail-abstract { margin: 0; padding: var(--space-4) var(--space-5); font-size: var(--text-callout); line-height: 1.6; }
+
+.sheet-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch);
+  padding: 0.6rem var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background var(--dur-1) var(--ease-out);
+}
+.sheet-row:focus-visible { outline-offset: -3px; border-radius: 0; }
+.sheet-row-icon { display: grid; place-items: center; flex: none; width: 1.5rem; color: var(--color-accent); }
+.sheet-row-icon svg { width: 1.25rem; height: 1.25rem; }
+.sheet-row-main { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 0.1rem; font-size: var(--text-callout); }
+.sheet-row-title { font-weight: 500; line-height: 1.3; }
+.sheet-row-sub { font-size: var(--step--1); color: var(--color-text-muted); line-height: 1.35; }
+.sheet-row-chev { flex: none; width: 1rem; height: 1rem; color: var(--color-text-muted); }
+.sheet-row-img {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+}
+.sheet-row-img--ph {
+  display: grid;
+  place-items: center;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 600;
+  font-size: var(--text-footnote);
+}
+
+/* Entrance — @starting-style + allow-discrete; unsupported browsers open
+   instantly. `transform` only (the dialog has no hover lift). */
 @media (prefers-reduced-motion: no-preference) {
   .pub-overlay {
     transition: opacity var(--dur-2) var(--ease-out),
-                transform var(--dur-2) var(--ease-out),
-                overlay var(--dur-2) allow-discrete,
-                display var(--dur-2) allow-discrete;
+                transform var(--dur-3) var(--ease-sheet),
+                overlay var(--dur-3) allow-discrete,
+                display var(--dur-3) allow-discrete;
   }
-
-  .pub-overlay:not([open]) {
-    opacity: 0;
-    transform: translateY(0.5rem) scale(0.98);
-  }
-
-  .pub-overlay[open] {
-    opacity: 1;
-    transform: none;
-  }
-
+  .pub-overlay:not([open]) { opacity: 0; transform: translateY(0.75rem) scale(0.98); }
+  .pub-overlay[open] { opacity: 1; transform: none; }
   @starting-style {
-    .pub-overlay[open] {
-      opacity: 0;
-      transform: translateY(0.75rem) scale(0.98);
-    }
+    .pub-overlay[open] { opacity: 0; transform: translateY(1rem) scale(0.98); }
   }
 
   .pub-overlay::backdrop {
     transition: opacity var(--dur-2) var(--ease-out),
-                overlay var(--dur-2) allow-discrete,
-                display var(--dur-2) allow-discrete;
+                overlay var(--dur-3) allow-discrete,
+                display var(--dur-3) allow-discrete;
   }
-
   .pub-overlay:not([open])::backdrop { opacity: 0; }
-  .pub-overlay[open]::backdrop       { opacity: 1; }
-
+  .pub-overlay[open]::backdrop { opacity: 1; }
   @starting-style {
     .pub-overlay[open]::backdrop { opacity: 0; }
   }
 }
 
-.pub-overlay-close {
-  position: sticky;
-  top: 0;
-  float: right;
-  z-index: 1;
-  margin: 1rem 1rem -2.5rem auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  background: var(--color-bg-alt);
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition: background var(--dur-1), color var(--dur-1);
+@media (max-width: 45em) {
+  .pub-item { padding: var(--space-4) var(--space-4) var(--space-5); }
+  .pub-list-surface { border-radius: var(--radius-lg); }
+  .pub-overlay {
+    width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-bottom: 0;
+  }
+  .pub-overlay-body { padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom)); }
+  .pub-detail-title { font-size: var(--step-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pub-overlay:not([open]) { transform: translateY(100%); }
+    @starting-style {
+      .pub-overlay[open] { transform: translateY(100%); opacity: 1; }
+    }
+  }
 }
 
-.pub-overlay-close:hover {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
+/* Touch: 44px targets for the abstract disclosure and the segmented filters */
+@media (pointer: coarse) {
+  .pub-abstract-details summary { min-height: var(--touch); }
 }
 
-.pub-overlay-close svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.pub-overlay-body {
-  padding: 1.25rem 2rem 2rem;
-}
-
-/* ── Detail panel content ─────────────────────────────── */
-.pub-detail-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-bottom: 1rem;
-}
-
-.pub-detail-title {
-  font-size: clamp(1.3rem, 3vw, 1.85rem);
-  line-height: 1.2;
-  margin-bottom: 0.4rem;
-}
-
-.pub-detail-venue {
-  margin-bottom: 0.6rem;
-}
-
-.pub-detail .pub-authors {
-  margin-bottom: 1.25rem;
-}
-
-.pub-detail-section {
-  margin-top: 1.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.pub-detail-section-head {
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  margin-bottom: 0.85rem;
-}
-
-.pub-detail-abstract {
-  line-height: 1.7;
+/* Notes: a quiet line under a paper's links, and the indicators footnote above the list */
+.pub-note {
   margin: 0;
-}
-
-/* ── Project cards ─────────────────────────────────────── */
-.pub-detail-projects {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.pub-detail-project-card {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 1rem;
-  background: var(--color-bg);
-  border: var(--border-w) solid var(--color-border);
-  border-radius: var(--radius-md);
-  text-decoration: none;
-  color: var(--color-text);
-  transition: border-color var(--dur-1), background var(--dur-1),
-              translate var(--dur-1) var(--ease-out),
-              box-shadow var(--dur-1) var(--ease-out);
-  max-width: 300px;
-}
-
-.pub-detail-project-card:hover {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  translate: 0 -1px;
-  box-shadow: var(--shadow-1);
-}
-
-.pub-detail-project-img {
-  width: 3.5rem;
-  height: 3.5rem;
-  object-fit: contain;
-  flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  padding: 0.25rem;
-}
-
-.pub-detail-project-placeholder {
-  width: 3.5rem;
-  height: 3.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-weight: 700;
-  font-size: 0.7rem;
-  border-radius: var(--radius-sm);
-  flex-shrink: 0;
-}
-
-.pub-detail-project-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.pub-detail-project-title {
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.pub-detail-project-subtitle {
-  font-size: 0.78rem;
+  margin-top: var(--space-1);
+  font-size: var(--step--1);
   color: var(--color-text-muted);
-  line-height: 1.3;
 }
+.pub-note a { color: inherit; }
+.pub-note a:hover { text-decoration: underline; }
 
-/* ── Related publications list ─────────────────────────── */
-.pub-detail-related-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.pub-detail-related-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem;
-}
-
-.pub-detail-related-link {
-  font-weight: 600;
-  font-size: 0.92rem;
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent-2);
-  flex: 1;
-  min-width: 0;
-}
-
-.pub-detail-related-link:hover {
-  color: var(--color-accent);
-}
-
-.pub-detail-related-meta {
-  font-size: 0.8rem;
+.pub-indicators-note {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-footnote);
   color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-/* ── Action buttons ────────────────────────────────────── */
-.pub-detail-actions {
-  margin-top: 1.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-border);
 }

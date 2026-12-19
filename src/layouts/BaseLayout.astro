@@ -1,24 +1,82 @@
 ---
-// Shared page shell: <head> (SEO, fonts, theme FOUC guard), header, footer.
+// Shared page shell: <head> (SEO, social, structured data, fonts, theme FOUC guard), header, footer.
 // Props: lang ('en'|'es'|'it'), t (i18n dict), pagePath ('' | 'publications/' | …),
-// title (null → homepage title format), description.
+// title (home: "Name — title"; inner pages: "title · Name"), description,
+// noindex (404: robots noindex, and no canonical / hreflang / og:url).
 import '../styles/main.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FontLinks from '../components/FontLinks.astro';
-import { loadProfile } from '../lib/data.js';
-import { prefixFor } from '../lib/i18n.js';
+import { loadProfile, loadExperience, loadEducation } from '../lib/data.js';
+import { prefixFor, localize } from '../lib/i18n.js';
 
-const { lang, t, pagePath = '', title = null, description = '' } = Astro.props;
+const { lang, t, pagePath = '', title = null, description = '', noindex = false } = Astro.props;
 const profile = loadProfile();
 const prefix = prefixFor(lang);
+const site = (path) => new URL(path, profile.site_url).toString();
 
-const pageTitle = title ? `${title} · ${profile.name}` : `${profile.name} — ${t.profile_role}`;
-const canonical = new URL(`${prefix}${pagePath}`, profile.site_url).toString();
-const ogImage = new URL(profile.photo, profile.site_url).toString();
-const hreflangEn = new URL(`/${pagePath}`, profile.site_url).toString();
-const hreflangEs = new URL(`/es/${pagePath}`, profile.site_url).toString();
-const hreflangIt = new URL(`/it/${pagePath}`, profile.site_url).toString();
+const isHome = pagePath === '' && !noindex;
+const pageTitle = isHome
+  ? `${profile.name} — ${title ?? t.home_title}`
+  : title
+    ? `${title} · ${profile.name}`
+    : profile.name;
+const canonical = site(`${prefix}${pagePath}`);
+const hreflangEn = site(`/${pagePath}`);
+const hreflangEs = site(`/es/${pagePath}`);
+const hreflangIt = site(`/it/${pagePath}`);
+
+// Share card (1200×630) and Open Graph locales.
+const ogImage = site('img/og/og-card.png');
+const OG_LOCALES = Object.fromEntries([['en', 'en_US'], ['es', 'es_ES'], ['it', 'it_IT']]);
+const ogLocale = OG_LOCALES[lang];
+const ogAlternates = Object.entries(OG_LOCALES).filter(([code]) => code !== lang).map(([, loc]) => loc);
+
+// X handle comes from the X/Twitter profile URL in profile.social (single source of truth).
+const xUrl = (profile.social ?? []).find((s) => s.icon === 'x')?.url ?? '';
+const xHandle = xUrl.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
+
+// Structured data, built from data/: WebSite everywhere, ProfilePage → Person on the homepage.
+const org = (name, url) => ({ '@type': 'Organization', name, ...(url ? { url } : {}) });
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: profile.name, url: profile.site_url, inLanguage: lang },
+];
+if (isHome) {
+  const current = loadExperience().filter((e) => !String(e.date_end ?? '').trim());
+  const workFor = [];
+  for (const e of current) {
+    const name = localize(e, 'company_name', lang);
+    if (name && !workFor.some((o) => o.name === name)) workFor.push(org(name, e.company_url));
+  }
+  const memberOf = (profile.organizations ?? []).map((o) => org(localize(o, 'name', lang), o.url));
+  const alumniOf = [];
+  for (const e of loadEducation()) {
+    const name = localize(e, 'institution', lang);
+    if (name && !alumniOf.some((o) => o.name === name)) alumniOf.push({ '@type': 'CollegeOrUniversity', name });
+  }
+  const person = {
+    '@type': 'Person',
+    name: profile.name,
+    url: profile.site_url,
+    image: site(profile.photo),
+    jobTitle: t.profile_role,
+    worksFor: workFor,
+    affiliation: workFor,
+    memberOf,
+    alumniOf,
+    sameAs: (profile.social ?? []).map((s) => s.url).filter((u) => u && !u.startsWith('mailto:')),
+    knowsAbout: profile.interests ?? [],
+  };
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: canonical,
+    name: pageTitle,
+    inLanguage: lang,
+    mainEntity: person,
+  });
+}
+const jsonLdText = JSON.stringify(jsonLd.length === 1 ? jsonLd[0] : jsonLd).replace(/</g, '\\u003c');
 ---
 <!DOCTYPE html>
 <html lang={t.html_lang}>
@@ -30,31 +88,47 @@ const hreflangIt = new URL(`/it/${pagePath}`, profile.site_url).toString();
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{pageTitle}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
-  <link rel="alternate" hreflang="en" href={hreflangEn} />
-  <link rel="alternate" hreflang="es" href={hreflangEs} />
-  <link rel="alternate" hreflang="it" href={hreflangIt} />
-  <link rel="alternate" hreflang="x-default" href={hreflangEn} />
-  <link rel="icon" type="image/png" href="/img/favicon.png" />
+  {noindex && <meta name="robots" content="noindex" />}
+  {!noindex && <link rel="canonical" href={canonical} />}
+  {!noindex && <link rel="alternate" hreflang="en" href={hreflangEn} />}
+  {!noindex && <link rel="alternate" hreflang="es" href={hreflangEs} />}
+  {!noindex && <link rel="alternate" hreflang="it" href={hreflangIt} />}
+  {!noindex && <link rel="alternate" hreflang="x-default" href={hreflangEn} />}
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F5F7" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
 
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={profile.name} />
   <meta property="og:title" content={pageTitle} />
   <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonical} />
+  {!noindex && <meta property="og:url" content={canonical} />}
+  <meta property="og:locale" content={ogLocale} />
+  {ogAlternates.map((loc) => <meta property="og:locale:alternate" content={loc} />)}
   <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={t.og_image_alt} />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content={`@${profile.twitter}`} />
+  {xHandle && <meta name="twitter:site" content={`@${xHandle}`} />}
+  <meta name="twitter:image:alt" content={t.og_image_alt} />
+
+  <script type="application/ld+json" set:html={jsonLdText} />
 
   <FontLinks />
 
   <slot name="head" />
 </head>
-<body>
+<body data-new-tab={t.new_tab}>
   <a class="skip-link" href="#main">{t.skip_to_content}</a>
   <Header lang={lang} t={t} pagePath={pagePath} />
   <slot />
-  <Footer />
+  <Footer lang={lang} t={t} />
   <script>
     import '../scripts/main.js';
   </script>

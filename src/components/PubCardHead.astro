@@ -1,16 +1,21 @@
 ---
 // Shared head block of every publication card variant:
-// title + classification badges, author chips, venue — date line.
+// title (headline) first, then authors, then the venue line with its own
+// <time>, and the classification capsules after it.
 import PubBadges from './PubBadges.astro';
 import AuthorList from './AuthorList.astro';
 // headingLevel keeps the document outline gap-free: 3 under a section head
 // (homepage), 2 on a listing page where the page h1 is the only heading above.
-const { pub, headingLevel = 3 } = Astro.props;
+// titleId (optional) lets the row's link buttons point back at the title.
+const { pub, headingLevel = 3, plainAuthors = false, titleId = undefined } = Astro.props;
 const Heading = `h${headingLevel}`;
 ---
 <div class="pub-card-head">
-  <Heading>{pub.title}</Heading>
-  <PubBadges pub={pub} />
+  <Heading class="card-title" id={titleId} lang={pub.title_lang}>{pub.title}</Heading>
 </div>
-<p class="pub-authors"><AuthorList authors={pub.authors} /></p>
-<p class="pub-venue">{pub.venue} — {pub.date_formatted}</p>
+<p class="pub-authors"><AuthorList authors={pub.authors} plain={plainAuthors} /></p>
+<div class="pub-meta">
+  <p class="pub-venue">{pub.venue_display ?? pub.venue} <time class="pub-date" datetime={pub.date_iso}>{pub.date_formatted}</time></p>
+  <PubBadges pub={pub} plain={plainAuthors} />
+</div>
+{pub.note && <p class="pub-note">{pub.note_href ? <a href={pub.note_href}>{pub.note}</a> : pub.note}</p>}

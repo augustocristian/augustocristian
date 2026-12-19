@@ -1,71 +1,67 @@
-// Teaching-record view model — flattens data/teaching/courses.yaml into the
-// delivery list the chart consumes, plus the filter facets.
-//
-// See src/lib/teaching-aggregate.js for what a "delivery" is and why hours are
-// counted once per delivery rather than once per degree.
+// Teaching summary view model — the degrees and subjects taught, from
+// data/teaching/courses.yaml, each with its school (logo + name key) and the
+// number of academic years it was taught.
+// Names are translated per language (`full_en`/`full_it`, `subject_names`),
+// falling back to the certificate's official Spanish title. Each item is counted once however many years or degrees it spans;
+// lists are ordered by how often they were taught.
+const LOCALES = { en: 'en-GB', es: 'es-ES', it: 'it-IT' };
 
-// Degree ids in the order they should appear as filter chips: the ones with the
-// most hours first, so the useful filters are not buried behind the marginal ones.
-function degreeOrder(deliveries, degrees) {
-  const hours = new Map();
-  for (const d of deliveries) {
-    for (const id of d.degrees) hours.set(id, (hours.get(id) ?? 0) + d.hours);
-  }
-  return [...hours.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([id, h]) => ({
-      id,
-      label: degrees[id]?.short ?? id,
-      full: degrees[id]?.full ?? id,
-      level: degrees[id]?.level ?? 'grado',
-      hours: h,
-    }));
+// The page's source line: certificate date and the first/last academic year,
+// plus the last year when it is only scheduled (status `programmed`).
+function buildSource(record, lang) {
+  const years = record.courses.map((c) => c.year).sort();
+  const last = record.courses.find((c) => c.year === years[years.length - 1]);
+  const when = record.source_date ? new Date(`${record.source_date}T00:00:00Z`) : null;
+  const date = when
+    ? new Intl.DateTimeFormat(LOCALES[lang] ?? 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(when)
+    : '';
+  return {
+    date,
+    from: years[0] ?? '',
+    to: years[years.length - 1] ?? '',
+    scheduled_year: last?.status === 'programmed' ? last.year : '',
+  };
 }
 
-export function buildTeachingRecord(record) {
-  const degrees = record.degrees ?? {};
+export function buildTeachingRecord(record, lang) {
+  const degreeDefs = record.degrees ?? {};
+  const schools = record.schools ?? {};
+  const subjectSchools = record.subject_schools ?? {};
+  const subjectNames = record.subject_names ?? {};
+  const subjectName = (es) => (lang && subjectNames[es]?.[lang]) || es;
+  const degreeName = (d, id) => (lang && d?.[`full_${lang}`]) || d?.full || id;
+  const school = (id) => (id && schools[id] ? { id, logo: schools[id].logo } : null);
 
-  const deliveries = record.courses.flatMap((course) =>
-    course.teaching.map((item, i) => ({
-      id: `${course.year}-${i}`,
-      year: course.year,
-      status: course.status,
-      position: course.position,
-      subject: item.subject,
-      theory: item.theory ?? 0,
-      practice: item.practice ?? 0,
-      hours: item.hours,
-      shared: Boolean(item.shared),
-      english: Boolean(item.english),
-      degrees: item.degrees.map((g) => g.id),
-      // Audience detail is only needed by the table view, so it rides along
-      // rather than being recomputed there.
-      audience: item.degrees.map((g) => ({
-        id: g.id,
-        year: g.year,
-        label: degrees[g.id]?.short ?? g.id,
-        full: degrees[g.id]?.full ?? g.id,
-      })),
-    })),
-  );
-
-  // id -> group id, for the degrees that collapse into one row.
-  const groups = record.degree_groups ?? {};
-  const groupOf = {};
-  for (const [gid, g] of Object.entries(groups)) {
-    for (const member of g.members) groupOf[member] = gid;
+  const subjectCount = new Map();
+  const degreeCount = new Map();
+  const subjectYears = new Map();
+  const degreeYears = new Map();
+  const subjectLevels = new Map(); // subject -> levels it was taught at ('grado' | 'master')
+  const add = (map, key, year) => map.set(key, (map.get(key) ?? new Set()).add(year));
+  for (const course of record.courses) {
+    for (const item of course.teaching) {
+      subjectCount.set(item.subject, (subjectCount.get(item.subject) ?? 0) + 1);
+      add(subjectYears, item.subject, course.year);
+      for (const g of item.degrees) {
+        degreeCount.set(g.id, (degreeCount.get(g.id) ?? 0) + 1);
+        add(degreeYears, g.id, course.year);
+        add(subjectLevels, item.subject, degreeDefs[g.id]?.level ?? 'grado');
+      }
+    }
   }
-
-  return {
-    deliveries,
-    groups,
-    groupOf,
-    yearOptions: record.courses.map((c) => ({
-      year: c.year,
-      status: c.status,
-      hours: c.teaching.reduce((n, t) => n + t.hours, 0),
-    })),
-    degreeOptions: degreeOrder(deliveries, degrees),
-    source: record.source ?? '',
-  };
+  const byFrequency = (a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'es');
+  const subjects = [...subjectCount].sort(byFrequency).map(([name]) => ({
+    name: subjectName(name),
+    school: school(subjectSchools[name]),
+    years: subjectYears.get(name).size,
+    // Bachelor's first, then master's, whichever the subject reached.
+    levels: ['grado', 'master'].filter((l) => subjectLevels.get(name)?.has(l)),
+  }));
+  const degrees = [...degreeCount].sort(byFrequency).map(([id]) => ({
+    name: degreeName(degreeDefs[id], id),
+    level: degreeDefs[id]?.level ?? 'grado',
+    school: school(degreeDefs[id]?.school),
+    years: degreeYears.get(id).size,
+  }));
+  return { subjects, degrees, years: record.courses.length, source: buildSource(record, lang) };
 }

@@ -1,33 +1,95 @@
 name: "Cristian Augusto"
-status_emoji: "🦉"
-role: "Assistant Professor"
-tagline: "Researching resource-efficient End-to-End testing, software quality, and privacy-preserving data in the Cloud."
-tagline_es: "Investigo la eficiencia de recursos en pruebas End-to-End, calidad del software y preservación de la privacidad en la nube."
-tagline_it: "Studio l'efficienza delle risorse nel testing End-to-End, la qualità del software e la privacy-preserving data nel Cloud."
+tagline: "I research how to run end-to-end test suites with fewer resources: working out what each test needs, scheduling tests to share it and run in parallel, and estimating what a suite costs in the cloud."
+tagline_es: "Investigo cómo ejecutar suites de pruebas end-to-end con menos recursos: averiguar qué necesita cada prueba, planificarlas para que compartan esos recursos y se ejecuten en paralelo, y estimar cuánto cuesta una suite en la nube."
+tagline_it: "Studio come eseguire il testing end-to-end con meno risorse: capire di cosa ha bisogno ogni test, pianificare i test perché condividano le risorse e girino in parallelo, e stimare quanto costa una suite nel cloud."
 email: "augustocristian@uniovi.es"
 photo: "img/profile.jpg"
 cv: "files/resume.pdf"
 
-site_title: "Augusto"
 site_url: "https://www.augustocristian.es/"
-site_description: "Explore Cristian Augusto's Personal Website: Click Here to see more"
-twitter: "augustocristian"
 
 organizations:
   - name: "University of Oviedo"
+    name_es: "Universidad de Oviedo"
+    name_it: "Università di Oviedo"
     url: "https://www.uniovi.es/en/"
+    role: "Assistant Professor"
+    role_es: "Profesor Ayudante Doctor"
+    role_it: "Professore Assistente"
+  - name: "SEDC Lab, ISTI-CNR"
+    name_es: "Laboratorio SEDC, ISTI-CNR"
+    name_it: "Laboratorio SEDC, ISTI-CNR"
+    url: "https://www.isti.cnr.it/en/research/laboratories/20/Software_Engineering_&_Dependable_Computing_SEDC"
+    role: "Research Associate"
+    role_es: "Investigador Asociado"
+    role_it: "Associatura di Ricerca"
   - name: "Software Engineering Research Group (GIIS)"
+    name_es: "Grupo de Investigación en Ingeniería del Software (GIIS)"
+    name_it: "Gruppo di Ricerca in Ingegneria del Software (GIIS)"
     url: "https://giis.uniovi.es/projects?lang=en"
+    role: "Researcher"
+    role_es: "Investigador"
+    role_it: "Ricercatore"
 
 interests:
-  - "Software Engineering"
-  - "Software Testing"
-  - "Big Data"
-  - "Privacy-Preserving Data Publishing (PPDP)"
+  - "End-to-end testing"
+  - "Test orchestration"
+  - "Testing in the cloud"
+  - "LLMs for software testing"
+  - "Software quality"
+  - "Privacy-preserving data publishing"
+
+# Research themes shown on the home page (Research band). `publications` entries are
+# publication ids (the file name of data/publications/*/<ID>.yaml), either bare or { id, label, meta }:
+# `label` replaces the title before ":" and `meta` replaces "Venue, year" in the evidence row.
+# `projects` are ids of data/projects/<ID>.yaml.
+research_themes:
+  - lead: true
+    title: "Resource-aware orchestration of end-to-end tests"
+    title_es: "Orquestación de pruebas end-to-end orientada a recursos"
+    title_it: "Orchestrazione dei test end-to-end basata sulle risorse"
+    summary: "End-to-end tests deploy the whole system, so suites get slow and expensive. RETORCH and its successors characterise the resources each test uses, then schedule tests to share them, cut redeployments and estimate the cloud bill."
+    summary_es: "Las pruebas end-to-end despliegan todo el sistema, así que las suites se vuelven lentas y caras. RETORCH y sus sucesores caracterizan los recursos que usa cada prueba y después planifican las pruebas para compartirlos, reducir los redespliegues y estimar la factura de la nube."
+    summary_it: "I test end-to-end richiedono il deployment dell'intero sistema, quindi le suite diventano lente e costose. RETORCH e i suoi successori caratterizzano le risorse usate da ogni test, poi pianificano i test perché le condividano, riducano i ridispiegamenti e stimino il costo nel cloud."
+    publications:
+      - RETORCH
+      - RETORCHx
+      - { id: RETORCH-AST26, label: "Simphony", meta: "AST 2026" }
+    projects: [testeamos, testbus, equavel]
+  - lead: false
+    title: "Large language models in system testing"
+    title_es: "Grandes modelos de lenguaje en las pruebas de sistema"
+    title_it: "Modelli linguistici di grandi dimensioni nel testing di sistema"
+    summary: "How LLMs can support system test development, from an exploratory study to the research stays at ISTI-CNR in Pisa."
+    summary_es: "Cómo pueden los LLM apoyar el desarrollo de pruebas de sistema, desde un estudio exploratorio hasta las estancias de investigación en el ISTI-CNR de Pisa."
+    summary_it: "Come i LLM possono supportare lo sviluppo dei test di sistema, da uno studio esplorativo ai soggiorni di ricerca presso l'ISTI-CNR di Pisa."
+    publications:
+      - { id: LLMsExpStudy-ICTSS24, meta: "ICTSS 2024" }
+    projects: []
+  - lead: false
+    title: "Test-driven anonymisation and privacy-preserving data publishing"
+    title_es: "Anonimización guiada por pruebas y publicación de datos que preserva la privacidad"
+    title_it: "Anonimizzazione guidata dai test e pubblicazione di dati che tutela la privacy"
+    summary: "Anonymising data for AI applications while tests check that it is still fit for use, with a case study on health data."
+    summary_es: "Anonimizar datos para aplicaciones de IA mientras las pruebas comprueban que siguen siendo útiles, con un caso de estudio sobre datos de salud."
+    summary_it: "Anonimizzare i dati per applicazioni di IA mentre i test verificano che restino adatti all'uso, con un caso di studio su dati sanitari."
+    publications:
+      - { id: TDA-AITEST19, meta: "AITest 2019" }
+      - { id: TDA-AITEST20, meta: "AITest 2020" }
+    projects: []
+
+research_also:
+  text: "locating the causes of flaky tests in web applications"
+  text_es: "localizar las causas de las pruebas inestables (flaky) en aplicaciones web"
+  text_it: "individuare le cause dei test instabili (flaky) nelle applicazioni web"
+  publication: FlakyLoc
+  label: "FlakyLoc"
 
 social:
   - icon: mail
     label: "Email"
+    label_es: "Correo electrónico"
+    label_it: "Email"
     url: "mailto:augustocristian@uniovi.es"
   - icon: github
     label: "GitHub"
@@ -52,26 +114,22 @@ social:
     url: "https://dblp.org/pid/241/2479.html"
 
 bio: |-
-  Cristian Augusto is an Assistant Professor at the Department of Computer Science of the
-  University of Oviedo, Asturias, Spain. Augusto has been teaching courses in software
-  engineering at various levels, and he is part of the GIIS Research group. His research
-  focuses on optimizing resource utilization in End-to-End testing, with an emphasis on an
-  optimal and cost-effective execution through test orchestration.
+  Cristian Augusto is an Assistant Professor in the Department of Computer Science at the University of Oviedo, Spain, and a member of the Software Engineering Research Group (GIIS). Since October 2026 he has also been a Research Associate at the SEDC Lab of ISTI-CNR in Pisa, Italy, where he made four research stays between 2023 and 2026.
+
+  His research is on end-to-end (E2E) testing: running E2E test suites with fewer resources through resource-aware test orchestration (RETORCH), estimating what they cost in the cloud (RETORCH*), and, more recently, using large language models to support system testing. He received his PhD from the University of Oviedo in 2025. He teaches software engineering subjects in bachelor's and master's degrees and has supervised or co-supervised 15 bachelor's and master's theses.
 
 bio_es: |-
-  Cristian Augusto es Profesor Ayudante Doctor en el Departamento de Informática de la
-  Universidad de Oviedo, Asturias, España. Imparte docencia en ingeniería del software en
-  distintos niveles y forma parte del grupo de investigación GIIS. Su investigación se centra
-  en la optimización del uso de recursos en el testing End-to-End, con énfasis en una
-  ejecución óptima y rentable mediante la orquestación de pruebas.
+  Cristian Augusto es Profesor Ayudante Doctor en el Departamento de Informática de la Universidad de Oviedo y miembro del grupo de investigación GIIS. Desde octubre de 2026 es también investigador asociado en el laboratorio SEDC del ISTI-CNR (Pisa, Italia), donde realizó cuatro estancias de investigación entre 2023 y 2026.
+
+  Su investigación se centra en las pruebas end-to-end (E2E): ejecutar suites de pruebas E2E con menos recursos mediante la orquestación de pruebas orientada a recursos (RETORCH), estimar su coste en la nube (RETORCH*) y, más recientemente, usar grandes modelos de lenguaje (LLM) para apoyar las pruebas de sistema. Se doctoró en la Universidad de Oviedo en 2025. Imparte asignaturas de ingeniería del software en grado y máster, y ha dirigido o codirigido 15 TFG y TFM.
 
 bio_it: |-
-  Cristian Augusto è Professore Assistente presso il Dipartimento di Informatica
-  dell'Università di Oviedo, Asturie, Spagna. Tiene corsi di ingegneria del software a vari
-  livelli e fa parte del gruppo di ricerca GIIS. La sua ricerca si concentra
-  sull'ottimizzazione dell'utilizzo delle risorse nel testing End-to-End, con enfasi su
-  un'esecuzione ottimale ed economicamente efficiente attraverso l'orchestrazione dei test.
+  Cristian Augusto è Professore Assistente presso il Dipartimento di Informatica dell'Università di Oviedo (Spagna) e membro del gruppo di ricerca GIIS. Da ottobre 2026 è anche titolare di un'Associatura di Ricerca presso il laboratorio SEDC dell'ISTI-CNR di Pisa, dove ha svolto quattro soggiorni di ricerca tra il 2023 e il 2026.
+
+  La sua ricerca riguarda il testing end-to-end (E2E): eseguire suite di test E2E con meno risorse grazie all'orchestrazione dei test basata sulle risorse (RETORCH), stimarne i costi nel cloud (RETORCH*) e, più di recente, usare modelli linguistici di grandi dimensioni (LLM) a supporto del testing di sistema. Ha conseguito il dottorato all'Università di Oviedo nel 2025. Tiene insegnamenti di ingegneria del software in corsi di laurea e di laurea magistrale e ha seguito, come relatore o correlatore, 15 tesi di laurea e di laurea magistrale.
 
 footer:
-  copyright: "This work is licensed under CC BY-NC-ND"
+  copyright: "This work is licensed under CC BY-NC-ND 4.0"
+  copyright_es: "Esta obra está bajo una licencia CC BY-NC-ND 4.0"
+  copyright_it: "Quest'opera è distribuita con licenza CC BY-NC-ND 4.0"
   license_url: "https://creativecommons.org/licenses/by-nc-nd/4.0/"

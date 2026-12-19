@@ -26,5 +26,5 @@ abstract: >-
 tags: [Software testing and debugging, Spectrum-based localization, Test flakiness, Web applications]
 featured: true
 links:
-  pdf: "http://hdl.handle.net/10651/57031"
+  pdf: "https://hdl.handle.net/10651/57031"
 projects: [testeamos]

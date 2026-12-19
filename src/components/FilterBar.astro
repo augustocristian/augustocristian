@@ -18,8 +18,18 @@
 //                 usually show the count in the results footer instead).
 //   countPrefix   text before the counter ('' to omit), countSuffix after it.
 //   resetLabel    label of the reset button.
+//   groups[].display  sidebar only: 'segmented' (short noun labels, equal-width
+//                 track — segmented-controls.md) | 'chips' (wrapping capsules) |
+//                 default list rows with round checkboxes (author facet).
 //   searchable    render a text search input (matches data-[searchField]).
 //   searchField / searchPlaceholder
+//   collapseAfter  cap `author` facets at N options behind a "Show all" toggle
+//                  (0 = no cap). The cap is applied by JS, so JS-off lists all.
+//   showAllLabel / showLessLabel   toggle labels (translated by the caller)
+//   skipLabel     sidebar only: "Skip to results" link label (t.skip_to_results);
+//                 it targets skipHref, default `${target}-results`.
+//   Logo options may carry `label`: rendered as <img alt=""> + <span>label</span>,
+//   so the button's accessible name is the label.
 import AuthorAvatar from './AuthorAvatar.astro';
 
 const {
@@ -27,39 +37,67 @@ const {
   variant = 'panel', heading = '', pageSize = 0, showCount = true,
   countPrefix = '', countSuffix = '', resetLabel,
   searchable = false, searchField = '', searchPlaceholder = '',
+  collapseAfter = 0, showAllLabel = '', showLessLabel = '',
+  skipLabel = '', skipHref = '',
 } = Astro.props;
+// Sidebar variant: the whole facet stack is a <details> — open by default (JS-off
+// and desktop), collapsed on phones by initFilterDisclosure(). Panel stays a div.
+const sidebar = variant === 'sidebar';
+const Body = sidebar ? 'details' : 'div';
+const skipTarget = skipHref || `${target}-results`;
 ---
 <div class={`filter-bar${variant === 'sidebar' ? ' filter-bar--sidebar' : ''}`}
      data-filter-root data-target={target}
      data-search-field={searchField || undefined}
      data-page-size={pageSize || undefined}>
-  {heading && <p class="filter-heading">{heading}</p>}
+  {sidebar && skipLabel && <a class="skip-link filter-skip" href={skipTarget}>{skipLabel}</a>}
+  {sidebar && heading && <h2 class="filters-heading-static">{heading}</h2>}
+  {sidebar && searchable && (
+    <div class="filter-searchbar">
+      <svg class="filter-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input class="filter-search" type="search" data-search placeholder={searchPlaceholder} aria-label={searchPlaceholder} enterkeyhint="search" autocomplete="off" />
+    </div>
+  )}
+  <Body class={sidebar ? 'filter-disclosure' : 'filter-body'} open={sidebar ? true : undefined} data-filter-disclosure={sidebar ? '' : undefined}>
+  {sidebar
+    ? <summary class="filter-heading"><span>{heading}</span><span class="filter-active-count" data-active-count hidden></span></summary>
+    : (heading && <p class="filter-heading">{heading}</p>)}
+  <div class="filter-panel">
   {groups.map((group) => (
-    <div class="filter-group">
+    <div class={`filter-group${group.display ? ` filter-group--${group.display}` : ''}`}
+         data-collapse-after={collapseAfter && group.kind === 'author' && group.options.length > collapseAfter ? collapseAfter : undefined}>
       <span class="filter-label">{group.label}</span>
-      <div class="filter-buttons">
+      <div class="filter-buttons" role="group" aria-label={group.label}>
         {group.options.map((o) => (
           group.kind === 'logo' ? (
-            <button class="filter-btn filter-btn--logo" data-filter={group.filter} data-value={o.value} title={o.title}>
-              <img src={o.logo_path} alt={o.title} class="filter-logo" />
+            <button type="button" aria-pressed="false" class="filter-btn filter-btn--logo" data-filter={group.filter} data-value={o.value} title={o.title}>
+              {o.label
+                ? <Fragment><img src={o.logo_path} alt="" class="filter-logo" width="28" height="28" loading="lazy" decoding="async" /><span class="filter-logo-label">{o.label}</span></Fragment>
+                : <img src={o.logo_path} alt={o.title} class="filter-logo" width="28" height="28" loading="lazy" decoding="async" />}
             </button>
           ) : group.kind === 'author' ? (
-            <button class="filter-btn filter-btn--author" data-filter={group.filter} data-value={o.value}>
+            <button type="button" aria-pressed="false" class="filter-btn filter-btn--author" data-filter={group.filter} data-value={o.value}>
               <AuthorAvatar name={o.label} avatar_path={o.avatar_path} initials={o.initials} />
               {o.label}
             </button>
           ) : (
-            <button class="filter-btn" data-filter={group.filter} data-value={o.value}>{o.logo_path && <img src={o.logo_path} alt="" class="filter-btn-logo" />}{o.label}</button>
+            <button type="button" aria-pressed="false" class="filter-btn" data-filter={group.filter} data-value={o.value}>{o.logo_path && <img src={o.logo_path} alt="" class="filter-btn-logo" width="24" height="24" loading="lazy" decoding="async" />}{o.label}</button>
           )
         ))}
       </div>
+      {collapseAfter > 0 && group.kind === 'author' && group.options.length > collapseAfter && (
+        <button type="button" class="filter-more" data-filter-more hidden aria-expanded="false"
+                data-label-more={showAllLabel} data-label-less={showLessLabel}>{showAllLabel}</button>
+      )}
     </div>
   ))}
   <div class="filter-footer">
-    {searchable && <input class="filter-search" type="text" data-search placeholder={searchPlaceholder} aria-label={searchPlaceholder} />}
+    {searchable && !sidebar && <input class="filter-search" type="text" data-search placeholder={searchPlaceholder} aria-label={searchPlaceholder} />}
     <div class="filter-meta">
-      {showCount && <span class="filter-count">{countPrefix && `${countPrefix} `}<strong class="filter-count-n">{total}</strong>{countSuffix && ` ${countSuffix}`}</span>}
-      <button class="filter-reset">{resetLabel}</button>
+      {showCount && <span class="filter-count" role="status">{countPrefix && `${countPrefix} `}<strong class="filter-count-n">{total}</strong>{countSuffix && ` ${countSuffix}`}</span>}
+      <button type="button" class="filter-reset">{resetLabel}</button>
     </div>
   </div>
+  </div>
+  </Body>
 </div>

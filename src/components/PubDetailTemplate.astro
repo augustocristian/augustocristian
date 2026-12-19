@@ -1,59 +1,79 @@
 ---
-// Inert <template> with the detail-overlay content for one publication.
+// Inert <template> with the detail-sheet content for one publication.
 // controller.js clones it into the #pub-overlay <dialog> on card click.
+// Layout follows sheets.md: a scoped task in a modal, title first, content in
+// grouped rows (lists-and-tables.md › Style), one dismiss control in the bar.
 import PubBadges from './PubBadges.astro';
 import AuthorList from './AuthorList.astro';
-import LinkButtonRow from './LinkButtonRow.astro';
 const { pub, t } = Astro.props;
 ---
 <template class="pub-detail-tpl">
 <div class="pub-detail">
 
-  <PubBadges pub={pub} class="pub-detail-chips" />
+  <header class="pub-detail-head">
+    <PubBadges pub={pub} class="pub-detail-chips" />
+    <h2 class="pub-detail-title" id="pub-detail-title" lang={pub.title_lang}>{pub.title}</h2>
+    <p class="pub-authors"><AuthorList authors={pub.authors} /></p>
+    <p class="pub-venue pub-detail-venue">{pub.venue_display ?? pub.venue} <time class="pub-date" datetime={pub.date_iso}>{pub.date_formatted}</time></p>
+    {pub.note && <p class="pub-note">{pub.note_href ? <a href={pub.note_href}>{pub.note}</a> : pub.note}</p>}
+  </header>
 
-  <h2 class="pub-detail-title">{pub.title}</h2>
-  <p class="pub-venue pub-detail-venue">{pub.venue} — {pub.date_formatted}</p>
-  <p class="pub-authors"><AuthorList authors={pub.authors} /></p>
-
-  <div class="pub-detail-section">
+  <section class="pub-detail-section">
     <h3 class="pub-detail-section-head">{t.pub_detail_abstract}</h3>
-    <p class="pub-detail-abstract">{pub.abstract}</p>
-  </div>
+    <div class="sheet-group"><p class="pub-detail-abstract" lang={pub.abstract_lang}>{pub.abstract}</p></div>
+  </section>
 
-  {pub.has_pub_projects && (
-    <div class="pub-detail-section">
-      <h3 class="pub-detail-section-head">{t.pub_detail_projects}</h3>
-      <div class="pub-detail-projects">
-        {pub.pub_projects.map((proj) => (
-          <a class="pub-detail-project-card" href={proj.url}>
-            {proj.has_image
-              ? <img class="pub-detail-project-img" src={proj.image} alt={proj.title} />
-              : <div class="pub-detail-project-placeholder">{proj.title}</div>}
-            <div class="pub-detail-project-info">
-              <span class="pub-detail-project-title">{proj.title}</span>
-              {proj.has_full_title && <span class="pub-detail-project-subtitle">{proj.full_title}</span>}
-            </div>
+  {pub.links.length > 0 && (
+    <section class="pub-detail-section">
+      <h3 class="pub-detail-section-head">{t.pub_detail_links}</h3>
+      <div class="sheet-group">
+        {pub.links.map((l) => (
+          <a class="sheet-row" href={l.url} target="_blank" rel="noopener" aria-describedby="pub-detail-title">
+            <span class="sheet-row-icon" aria-hidden="true"><Fragment set:html={l.icon_svg} /></span>
+            <span class="sheet-row-main">{l.label}</span>
+            <svg class="sheet-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
           </a>
         ))}
       </div>
-    </div>
+    </section>
+  )}
+
+  {pub.has_pub_projects && (
+    <section class="pub-detail-section">
+      <h3 class="pub-detail-section-head">{t.pub_detail_projects}</h3>
+      <div class="sheet-group">
+        {pub.pub_projects.map((proj) => (
+          <a class="sheet-row" href={proj.url}>
+            {proj.has_image
+              ? <img class="sheet-row-img" src={proj.image} alt="" width="44" height="44" loading="lazy" decoding="async" />
+              : <span class="sheet-row-img sheet-row-img--ph" aria-hidden="true">{proj.title.slice(0, 2)}</span>}
+            <span class="sheet-row-main">
+              <span class="sheet-row-title">{proj.title}</span>
+              {proj.has_full_title && <span class="sheet-row-sub">{proj.full_title}</span>}
+            </span>
+            <svg class="sheet-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
+        ))}
+      </div>
+    </section>
   )}
 
   {pub.has_related_pubs && (
-    <div class="pub-detail-section">
+    <section class="pub-detail-section">
       <h3 class="pub-detail-section-head">{t.pub_detail_related}</h3>
-      <ul class="pub-detail-related-list">
+      <div class="sheet-group">
         {pub.related_pubs.map((rel) => (
-          <li class="pub-detail-related-item">
-            <a class="pub-detail-related-link" href={rel.pub_page_url}>{rel.title}</a>
-            <span class="pub-detail-related-meta">{rel.venue_short} · {rel.year}</span>
-          </li>
+          <a class="sheet-row" href={rel.pub_page_url}>
+            <span class="sheet-row-main">
+              <span class="sheet-row-title" lang={rel.title_lang}>{rel.title}</span>
+              <span class="sheet-row-sub">{rel.venue_short} · {rel.year}</span>
+            </span>
+            <svg class="sheet-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </a>
         ))}
-      </ul>
-    </div>
+      </div>
+    </section>
   )}
-
-  <LinkButtonRow links={pub.links} class="pub-detail-actions" />
 
 </div>
 </template>

@@ -4,32 +4,45 @@ import PageHeader from '../../../components/PageHeader.astro';
 import SectionHead from '../../../components/SectionHead.astro';
 import AuthorChip from '../../../components/AuthorChip.astro';
 import TimelineItem from '../../../components/TimelineItem.astro';
-import { langStaticPaths, loadI18n } from '../../../lib/i18n.js';
-import { loadEducation, loadExperience, loadAwards, loadLanguages, loadCoauthors } from '../../../lib/data.js';
-import { buildEducationViewModels, buildExperienceViewModels, buildAwardViewModels } from '../../../lib/viewmodels.js';
+import { langStaticPaths, loadI18n, localize } from '../../../lib/i18n.js';
+import { richTextBlocks } from '../../../lib/richtext.js';
+import { loadProfile, loadEducation, loadExperience, loadAwards, loadLanguages, loadCoauthors } from '../../../lib/data.js';
+import { buildEducationViewModels, buildExperienceViewModels, buildAwardViewModels, buildLanguageViewModels } from '../../../lib/viewmodels.js';
 
 export function getStaticPaths() { return langStaticPaths(); }
 
 const { lang } = Astro.props;
 const t = loadI18n(lang);
 const coauthors = loadCoauthors();
+const bioBlocks = richTextBlocks(localize(loadProfile(), 'bio', lang));
 const education = buildEducationViewModels(loadEducation(), lang, t);
 const experience = buildExperienceViewModels(loadExperience(), lang, t, coauthors);
 const awards = buildAwardViewModels(loadAwards(), lang, t);
-const languages = loadLanguages();
+const languages = buildLanguageViewModels(loadLanguages(), lang);
 ---
 <BaseLayout lang={lang} t={t} pagePath="experience/" title={t.page_exp_heading} description={t.meta_desc_experience}>
 <main id="main">
-  <PageHeader eyebrow={t.page_exp_eyebrow} heading={t.page_exp_heading} description={t.page_exp_desc} />
+  <PageHeader heading={t.page_exp_heading} description={t.page_exp_desc} />
 
-  <section class="section">
+  {bioBlocks.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <SectionHead heading={t.about_heading} />
+        <div class="exp-bio">
+          {bioBlocks.map((block) => <Fragment set:html={block} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section-alt">
     <div class="container">
       <SectionHead heading={t.exp_education} />
       <div class="timeline">
         {education.map((edu) => (
           <TimelineItem dateRange={edu.date_range} heading={edu.area}>
             <Fragment slot="org">
-              {edu.has_institution_logo && <img src={`/${edu.institution_logo}`} alt="" class="timeline-org-logo" />}
+              {edu.has_institution_logo && <img src={`/${edu.institution_logo}`} alt="" class="timeline-org-logo" width="26" height="26" loading="lazy" decoding="async" />}
               {edu.institution}
             </Fragment>
             {edu.has_summary && <div class="timeline-summary" set:html={edu.summary_html} />}
@@ -40,46 +53,60 @@ const languages = loadLanguages();
     </div>
   </section>
 
-  <section class="section section-alt">
+  <section class="section">
     <div class="container">
       <SectionHead heading={t.exp_work} />
       <div class="timeline">
         {experience.map((exp) => (
-          <TimelineItem dateRange={exp.date_range} heading={exp.position}>
+          <TimelineItem dateRange={exp.date_range} heading={exp.position} note={exp.position_note} current={!exp.date_end} currentLabel={t.exp_current}>
             <Fragment slot="org">
-              {exp.org_logos.map((logo) => <img src={`/${logo.path}`} alt="" class="timeline-org-logo" />)}
-              <a href={exp.company_url} target="_blank" rel="noopener">{exp.company_name}</a>{exp.location && ` · ${exp.location}`}
+              {exp.org_logos.map((logo) => <img src={`/${logo.path}`} alt="" class="timeline-org-logo" width="26" height="26" loading="lazy" decoding="async" />)}
+              <a href={exp.company_url} target="_blank" rel="noopener">{exp.company_name}</a>
             </Fragment>
-            {exp.has_degrees && (
-              <div class="degree-chips">
-                {exp.degrees.map((d) => (
-                  <span class="degree-chip">{d.has_logo && <img src={`/${d.logo}`} alt="" class="degree-chip-logo" />}{d.name}</span>
-                ))}
-              </div>
-            )}
+            {exp.location && <Fragment slot="place">{exp.location}</Fragment>}
             {exp.has_collaborator && <p class="timeline-collaborator"><span class="timeline-collaborator-label">{t.exp_collaborator}</span> <AuthorChip author={exp.collaborator} /></p>}
-            {exp.has_subjects
-              ? <ul class="timeline-summary">{exp.subjects.map((s) => <li>{s.name}</li>)}</ul>
-              : <div class="timeline-summary" set:html={exp.summary_html} />}
+            {exp.summary_html && <div class="timeline-summary" set:html={exp.summary_html} />}
+            {exp.has_teaching && (
+              <details class="timeline-details">
+                <summary>{exp.teaching_summary}</summary>
+                {exp.has_degrees && (
+                  <div class="degree-chips">
+                    {exp.degrees.map((d) => (
+                      <span class="degree-chip">{d.has_logo && <img src={`/${d.logo}`} alt="" class="degree-chip-logo" width="19" height="19" loading="lazy" decoding="async" />}<span>{d.name}</span></span>
+                    ))}
+                  </div>
+                )}
+                {exp.has_subjects && <ul class="timeline-subjects">{exp.subjects.map((s) => <li>{s.name}</li>)}</ul>}
+              </details>
+            )}
           </TimelineItem>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <section class="section section-alt">
     <div class="container">
       <SectionHead heading={t.exp_awards} />
-      <div class="awards-grid">
+      <div class="list-group cert-list">
         {awards.map((award) => (
-          <div class="card award-card">
-            {award.has_icon && <img class="award-icon" src={`/${award.icon}`} alt="" />}
-            <div class="award-body">
-              <h3>{award.has_url
+          <div class="list-row cert-row">
+            {award.has_icon && <img class="cert-mark" src={`/${award.icon}`} alt="" width="32" height="32" loading="lazy" decoding="async" />}
+            <div class="cert-body">
+              <h3 class="cert-title">{award.has_url
                 ? <a href={award.url} target="_blank" rel="noopener">{award.title}</a>
                 : award.title}</h3>
-              <p class="award-meta">{award.awarder} · {award.date_formatted}</p>
-              {award.has_summary && <p class="text-muted">{award.summary}</p>}
+              <p class="cert-meta">{award.awarder}, {award.date_formatted}</p>
+              {award.has_summary && <p class="cert-meta">{award.summary}</p>}
+              {award.has_items && (
+                <ul class="cert-codes">
+                  {award.items.map((i) => (
+                    <li>{i.has_url
+                      ? <a class="cert-code" href={i.url} target="_blank" rel="noopener" title={i.title} aria-label={i.title}>{i.code}</a>
+                      : <span class="cert-code" title={i.title}>{i.code}</span>}</li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         ))}
@@ -87,17 +114,18 @@ const languages = loadLanguages();
     </div>
   </section>
 
-  <section class="section section-alt">
+  <section class="section">
     <div class="container">
       <SectionHead heading={t.exp_languages} />
-      <div class="languages-list">
+      <ul class="languages-list">
         {languages.map((language) => (
-          <div class="language-row">
-            <span class="language-name">{language.name}</span>
-            <div class="language-bar-track"><div class="language-bar-fill" style={`width: ${language.percent}%`}></div></div>
-          </div>
+          <li class="language-row">
+            <span class="language-name">{language.name}<span class="visually-hidden">, </span></span>
+            <span class="language-value">{language.value_text}</span>
+            <span class="language-bar-track" aria-hidden="true"><span class="language-bar-fill" style={`width: ${language.percent}%`}></span></span>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   </section>
 </main>

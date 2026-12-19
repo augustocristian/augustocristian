@@ -1,9 +1,11 @@
 ---
 // Circular author avatar — photo when available, initials otherwise.
 // Props come from a structured author object (buildAuthor in viewmodels).
-const { name, avatar_path = '', initials } = Astro.props;
+// The name is always printed next to the avatar, so the image is decorative
+// (alt="") — otherwise screen readers speak every name twice.
+const { name, avatar_path = '', initials, decorative = true } = Astro.props;
 ---
 {avatar_path
-  ? <img class="author-avatar" src={avatar_path} alt={name}
+  ? <img class="author-avatar" src={avatar_path} alt={decorative ? '' : name}
          width="96" height="96" loading="lazy" decoding="async" />
   : <span class="author-avatar author-initials" aria-hidden="true">{initials}</span>}

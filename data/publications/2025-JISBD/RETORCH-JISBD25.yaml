@@ -2,7 +2,14 @@ type: conference
 authors: [augusto, moranjesus, bertolino, claudio, tuya]
 date: 2025-09-09
 venue_short: "JISBD25 (C9)"
+venue_name: "XXIX Jornadas de Ingeniería del Software y Bases de Datos (JISBD 2025)"
+note: "Presentation of the JSS 2025 article"
+note_es: "Presentación del artículo publicado en JSS 2025"
+note_it: "Presentazione dell'articolo pubblicato su JSS 2025"
+note_ref: RETORCHx
 location: "Córdoba, Spain"
+location_es: "Córdoba, España"
+location_it: "Cordova, Spagna"
 abstract: >-
   Moving testing to the Cloud overcomes time/resource constraints by leveraging an unlimited
   and elastic infrastructure, especially for testing levels like End-to-End (E2E) that
@@ -25,5 +32,3 @@ links:
   pdf: "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/80780/11705-JISBD-2025-14.pdf?sequence=4&isAllowed=y"
   slides: "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/80780/2025_JISBD_AugustoRETORCHStarPresentation.pdf?sequence=1&isAllowed=y"
 projects: [equavel]
-lat: 37.8882
-lng: -4.7794

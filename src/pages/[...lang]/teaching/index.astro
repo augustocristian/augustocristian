@@ -1,40 +1,38 @@
 ---
-// Teaching page: the certified teaching record (chart) followed by the
-// supervised TFG/TFM lists.
+// Teaching page: the teaching summary (counts, degree and subject lists)
+// followed by the supervised TFG/TFM list.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import TeachingRecord from '../../../components/TeachingRecord.astro';
 import ThesisSection from '../../../components/ThesisSection.astro';
 import { langStaticPaths, loadI18n } from '../../../lib/i18n.js';
-import { loadCourses, loadTFGs, loadTFMs, loadCoauthors } from '../../../lib/data.js';
-import { buildThesisViewModels } from '../../../lib/viewmodels.js';
-import { buildTeachingRecord } from '../../../lib/viewmodels/teaching.js';
+import { loadCourses, loadTFGs, loadTFMs, loadCoauthors, loadProfile } from '../../../lib/data.js';
+import { buildThesisViewModels, buildTeachingRecord } from '../../../lib/viewmodels.js';
 
 export function getStaticPaths() { return langStaticPaths(); }
 
 const { lang } = Astro.props;
 const t = loadI18n(lang);
 const coauthors = loadCoauthors();
+const profile = loadProfile();
 
-const record = buildTeachingRecord(loadCourses());
+const record = buildTeachingRecord(loadCourses(), lang);
 
-const [tfgResult, tfmResult] = await Promise.all([
-  buildThesisViewModels(loadTFGs(), coauthors, lang),
-  buildThesisViewModels(loadTFMs(), coauthors, lang),
-]);
+// One merged list of supervised projects; `kind` feeds the Type filter.
+const tagged = [
+  ...loadTFGs().map((x) => ({ ...x, kind: 'tfg' })),
+  ...loadTFMs().map((x) => ({ ...x, kind: 'tfm' })),
+];
+const projects = await buildThesisViewModels(tagged, coauthors, lang);
 ---
 <BaseLayout lang={lang} t={t} pagePath="teaching/" title={t.page_teaching_heading} description={t.meta_desc_teaching}>
 <main id="main">
-  <PageHeader eyebrow={t.page_teaching_eyebrow} heading={t.page_teaching_heading} description={t.page_teaching_desc} />
+  <PageHeader heading={t.page_teaching_heading} description={t.page_teaching_desc} />
 
   <TeachingRecord record={record} t={t} />
 
-  <ThesisSection sectionId="tfgs" listId="tfg-list" heading={t.teaching_tfg_heading}
-                 isAlt={true} result={tfgResult} emptyMessage={t.teaching_no_tfgs} t={t} />
-
-  {tfmResult.items.length > 0 && (
-    <ThesisSection sectionId="tfms" listId="tfm-list" heading={t.teaching_tfm_heading}
-                   isAlt={false} result={tfmResult} t={t} />
-  )}
+  <ThesisSection sectionId="projects" listId="project-list" heading={t.teaching_projects_heading}
+                 isAlt={true} result={projects} emptyMessage={t.teaching_no_tfgs}
+                 description={t.teaching_projects_desc} note={t.teaching_supervision_note} email={profile.email} t={t} />
 </main>
 </BaseLayout>

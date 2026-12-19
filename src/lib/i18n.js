@@ -59,21 +59,5 @@ export function makeDateFmt(months, presentLabel) {
     return `${startLabel} – ${endLabel}`;
   }
 
-  function talkRange(start, end) {
-    const startDate = new Date(start);
-    const endDate = new Date(end);
-    const sM = startDate.getUTCMonth();
-    const sD = startDate.getUTCDate();
-    const sY = startDate.getUTCFullYear();
-    const eM = endDate.getUTCMonth();
-    const eD = endDate.getUTCDate();
-    const eY = endDate.getUTCFullYear();
-
-    if (sY === eY && sM === eM && sD === eD) return `${months[sM]} ${sD}, ${sY}`;
-    if (sY === eY && sM === eM) return `${months[sM]} ${sD}–${eD}, ${sY}`;
-    if (sY === eY) return `${months[sM]} ${sD} – ${months[eM]} ${eD}, ${sY}`;
-    return `${months[sM]} ${sD}, ${sY} – ${months[eM]} ${eD}, ${eY}`;
-  }
-
-  return { monthYear, dateRange, talkRange };
+  return { monthYear, dateRange };
 }

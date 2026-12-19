@@ -6,10 +6,11 @@ export function setCount(el, n) { if (el) el.textContent = n; }
 
 export function setActive(btn, active) {
   btn.classList.toggle('is-active', active);
+  btn.setAttribute('aria-pressed', String(active));
 }
 
 export function clearActive(btns) {
-  btns.forEach((b) => b.classList.remove('is-active'));
+  btns.forEach((b) => { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
 }
 
 // Set up hidden state for off-screen element, ready to animate in

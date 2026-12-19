@@ -2,8 +2,11 @@
 authors: [augusto, moranjesus, bertolino, claudio, tuya]
 date: 2019-09-11
 venue_short: "QUATIC19 (C2)"
+venue_name: "International Conference on the Quality of Information and Communications Technology (QUATIC 2019)"
 core: "B"
 location: "Ciudad Real, Spain"
+location_es: "Ciudad Real, España"
+location_it: "Ciudad Real, Spagna"
 abstract: >-
   Continuous integration practices introduce incremental changes in the code to both improve
   the quality and add new functionality. These changes can introduce faults that can be
@@ -22,8 +25,6 @@ abstract: >-
 tags: [Continuous integration, Continuous testing, End-to-End testing, Software testing, Test orchestration, Testing in the cloud]
 featured: false
 links:
-  pdf: "http://hdl.handle.net/10651/53593"
+  pdf: "https://hdl.handle.net/10651/53593"
   slides: "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/53593/2019_09_QUATIC19_RETORCH_Presentation.pdf?sequence=6&isAllowed=y"
 projects: [testeamos]
-lat: 38.9848
-lng: -3.9274

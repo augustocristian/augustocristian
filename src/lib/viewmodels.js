@@ -5,11 +5,12 @@
 // with set:html.
 //
 // Implementation is split by domain under src/lib/viewmodels/; this barrel
-// keeps a single stable import path for pages and components.
+// is the single import path for pages (components may import a helper such as
+// nowrapE2E from its module directly).
 export { byDateDesc, dateFmtFor, nameInitials, buildAuthor, buildAuthors } from './viewmodels/shared.js';
-export { buildPublicationViewModels, buildMapLocations } from './viewmodels/publications.js';
-export { buildTalkViewModels } from './viewmodels/talks.js';
-export { buildEducationViewModels, buildExperienceViewModels, buildAwardViewModels } from './viewmodels/experience.js';
+export { buildPublicationViewModels } from './viewmodels/publications.js';
+export { buildEducationViewModels, buildExperienceViewModels, buildAwardViewModels, buildLanguageViewModels } from './viewmodels/experience.js';
 export { buildProjectViewModels } from './viewmodels/projects.js';
 export { buildThesisViewModels } from './viewmodels/theses.js';
-export { buildGithubViewModel } from './viewmodels/github.js';
+export { buildTeachingRecord } from './viewmodels/teaching.js';
+export { buildHomeViewModel, nowrapE2E } from './viewmodels/home.js';

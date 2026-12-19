@@ -1,5 +1,7 @@
 /* =========================================================
-   Header / navigation
+   Header — a toolbar (toolbars.md): logo · navigation · tools.
+   Translucent bar over the content layer with a solid fallback
+   (materials.md); blur ONLY here, never behind body text.
    ========================================================= */
 .site-header {
   position: sticky;
@@ -8,26 +10,28 @@
   background: var(--color-bg);
   border-bottom: var(--border-w) solid transparent;
   transition: border-color var(--dur-2) var(--ease-out),
-              box-shadow var(--dur-2) var(--ease-out),
               background var(--dur-2) var(--ease-out);
 }
 
-/* Scroll state (toggled by initHeaderScroll) — hairline + soft shadow */
+/* Scroll state (toggled by initHeaderScroll) — hairline appears */
 .site-header.is-scrolled {
   border-bottom-color: var(--color-border);
-  box-shadow: var(--shadow-1);
 }
 
-/* Frosted-glass header where supported; solid --color-bg elsewhere */
 @supports (backdrop-filter: blur(1px)) {
   .site-header {
-    background: color-mix(in srgb, var(--color-bg) 82%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--color-header);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
   }
+}
 
-  .site-header.is-scrolled {
-    background: color-mix(in srgb, var(--color-bg) 90%, transparent);
+/* Reduced transparency / increased contrast → solid bar */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .site-header {
+    background: var(--color-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
@@ -42,59 +46,92 @@
 .nav-logo {
   display: inline-flex;
   align-items: center;
+  gap: 0.7rem;
+  min-height: var(--touch);
   text-decoration: none;
   flex-shrink: 0;
 }
 
 .nav-logo-img {
-  height: 2.6rem;
+  height: 2.25rem;       /* 36px mark in a 56px bar; wide artwork (1.38:1) */
   width: auto;
   display: block;
 }
 
+/* Owner's name beside the GIIS mark (ART-06) */
+.nav-wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--step-0);
+  letter-spacing: -0.012em;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+@media (max-width: 30em) { .nav-wordmark { font-size: var(--text-subhead); } }
+/* Between the phone sheet and a wide bar the nav needs the room: mark only. */
+@media (min-width: 45.0625em) and (max-width: 73em) { .nav-wordmark { display: none; } }
+
+.nav-main { margin: 0 auto; }
+
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 0.125rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+.nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Navigation items: plain text, current page = filled capsule + weight */
 .nav-links a {
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 0.9rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  letter-spacing: -0.01em;
   text-decoration: none;
   color: var(--color-text);
-  padding: 0.25rem 0;
-  border-bottom: 2px solid transparent;
-  transition: border-color var(--dur-1) var(--ease-out);
+  transition: background var(--dur-1) var(--ease-out);
 }
 
-.nav-links a:hover,
+.nav-links a:hover {
+  background: var(--color-fill);
+}
+
 .nav-links a[aria-current="page"] {
-  border-bottom-color: var(--color-accent-2);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 600;
 }
 
-.nav-cta {
-  display: none;
-}
-
+/* ── Menu button (mobile) ────────────────────────────────── */
 .nav-toggle {
   display: none;
-  border: var(--border-w) solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  width: 2.75rem;
-  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-fill);
+  color: var(--color-text);
+  width: var(--touch);
+  height: var(--touch);
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: var(--shadow-1);
 }
 
 .nav-toggle svg {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.35rem;
+  height: 1.35rem;
 }
 
 .nav-toggle .icon-close {
@@ -109,53 +146,101 @@
   display: block;
 }
 
-/* ── Language switcher ──────────────────────────────────── */
+/* ── Language switcher — segmented control (CSS only) ───────
+   One track, one sliding thumb positioned from --i (index of the
+   current language, set inline). Selection = raised thumb + weight 600,
+   so it never relies on colour alone. Every segment keeps a 44px target. */
 .lang-switcher {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
+  --seg-w: 2.75rem;
+  --seg-pad: 3px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, var(--seg-w));
+  padding: var(--seg-pad);
+  height: var(--touch);
+  box-sizing: border-box;
+  background: var(--color-fill);
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.lang-switcher::before {            /* the thumb */
+  content: "";
+  position: absolute;
+  top: var(--seg-pad);
+  bottom: var(--seg-pad);
+  left: var(--seg-pad);
+  width: calc((100% - 2 * var(--seg-pad)) / 3);
+  translate: calc(var(--i, 0) * 100%) 0;
+  background: var(--color-segment-thumb);
+  border-radius: inherit;
+  box-shadow: var(--shadow-thumb-current);   /* outlined: current language is not colour/shadow alone */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lang-switcher::before {
+    transition: translate var(--dur-2) var(--ease-sheet);
+  }
 }
 
 .lang-switcher a {
-  padding: 0.2rem 0.45rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  position: relative;               /* above the thumb */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border-radius: inherit;
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0;
   text-decoration: none;
-  color: var(--color-text-muted);
-  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  color: var(--color-text);
 }
 
-.lang-switcher a:hover,
-.lang-switcher a[aria-current="true"] {
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
+.lang-switcher a:hover { background: none; }
+.lang-switcher a[aria-current="true"],
+.lang-switcher a[aria-current="true"]:hover { background: none; font-weight: 600; }
+
+.lang-switcher a:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: 1px;
 }
+
+/* In-menu copy: hidden on desktop, shown (full width, full names) in the sheet */
+.nav-links .nav-lang-item { display: none; }
+.lang-switcher--menu {
+  --seg-w: auto;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+}
+.lang-switcher--menu a { font-size: var(--text-callout); }
 
 /* ── Theme toggle ───────────────────────────────────────── */
 .theme-toggle {
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--color-text-muted);
-  padding: 0.35rem;
-  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+  transition: background var(--dur-1) var(--ease-out);
 }
 
 .theme-toggle:hover {
-  color: var(--color-accent);
-  background: var(--color-accent-soft);
+  background: var(--color-fill);
 }
 
 .theme-toggle svg {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1.25rem;
+  height: 1.25rem;
   display: block;
 }
 
@@ -173,3 +258,112 @@
 
 [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 [data-theme="dark"] .theme-toggle .icon-sun  { display: block; }
+
+/* External link (GitHub profile): small arrow, decorative — no text needed. */
+.nav-links a.nav-external::after {
+  content: "\2197" / "";
+  margin-left: 0.25em;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+/* Tablet widths: tighten so logo + 6 links + switcher + theme fit at 768px */
+@media (max-width: 56.25em) and (min-width: 45.0625em) {
+  .nav { gap: 0.25rem; }
+  .nav-links a { padding: 0 0.6rem; font-size: var(--step--1); }
+  .lang-switcher--bar { --seg-w: 2.25rem; }
+}
+
+/* ── Phones: the menu is a SHEET (sheets.md) ──────────────
+   Opaque rounded panel under the bar + a dimming scrim; rows are 52px
+   with hairlines; the language control sits at the bottom, full width. */
+@media (max-width: 45em) {
+  .nav { gap: 0.5rem; }
+  .nav-logo { margin-right: auto; }
+  .nav-main { margin: 0; }
+  .nav-toggle { display: flex; }
+  .nav-tools > .lang-switcher--bar { display: none; }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0.5rem;
+    right: 0.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+    padding: 0.5rem;
+    background: var(--color-surface);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-3);
+    z-index: 2;
+  }
+
+  .nav-links.is-open { display: flex; }
+
+  .nav-links li + li:not(.nav-lang-item) { border-top: var(--border-w) solid var(--color-border); }
+
+  .nav-links a {
+    min-height: 3.25rem;
+    padding: 0 1rem;
+    font-size: var(--step-1);
+    font-weight: 500;
+    border-radius: var(--radius-md);
+  }
+
+  .nav-links a { width: 100%; }
+  .nav-links .lang-switcher a { min-height: 0; padding: 0; width: auto; border-radius: inherit; font-size: var(--text-callout); }
+  .nav-links .lang-switcher a[aria-current="true"] { background: none; color: var(--color-text); }
+
+  .nav-links a[aria-current="page"] { background: var(--color-accent-soft); color: var(--color-accent); }
+
+  .nav-links .nav-lang-item { display: block; width: 100%; padding: 0.5rem 0.25rem 0.25rem; }
+
+  /* Scrim — dims the page behind the open sheet (a click on it closes it) */
+  .site-header:has(.nav-links.is-open)::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    height: 100dvh;
+    background: var(--scrim);
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-links.is-open { animation: sheet-in var(--dur-2) var(--ease-sheet); }
+    @keyframes sheet-in {
+      from { opacity: 0; transform: translateY(-0.5rem) scale(0.98); }
+    }
+  }
+}
+
+/* Short windows (landscape phones, 400 % zoom): the bar scrolls away instead of
+   covering most of the page (A11Y-09) */
+@media (max-height: 30em) {
+  .site-header { position: static; }
+}
+
+/* Increased contrast: outline the language track and the menu button */
+@media (prefers-contrast: more) {
+  .lang-switcher,
+  .nav-toggle,
+  .theme-toggle { box-shadow: inset 0 0 0 var(--border-w) var(--color-border-strong); }
+}
+
+/* Forced colours: current page and current language keep a Highlight cue */
+@media (forced-colors: active) {
+  .nav-links a[aria-current="page"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .lang-switcher { border: var(--border-w) solid CanvasText; }
+  .lang-switcher::before { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .lang-switcher a[aria-current="true"] { forced-color-adjust: none; color: HighlightText; }
+  .nav-toggle, .theme-toggle { border: var(--border-w) solid ButtonText; }
+}

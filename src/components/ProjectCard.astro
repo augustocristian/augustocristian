@@ -1,0 +1,40 @@
+---
+// One funded project as a gallery card: logo (no backing plate) + status capsule + title,
+// and a <details> disclosure that opens an inset grouped list of the facts.
+// Works without JS (native <details>). Class .proj-item is a reveal target.
+const { project, t, eager = false } = Astro.props;
+const rows = [
+  [t.project_funding, project.funding_body, true],
+  [t.project_amount, project.amount, project.has_amount],
+  [t.project_partners, project.partners, true],
+  [t.project_researchers, project.researchers, true],
+  [t.project_role, project.role, project.has_role],
+].filter((r) => r[2] && r[1]);
+---
+<article class="proj-item" id={project.id}>
+  <details class="proj-card">
+    <summary>
+      <span class="proj-plate">
+        <img class={project.image_adapt ? 'proj-img--adapt' : undefined} src={`/${project.image}`} alt="" width={project.image_w} height={project.image_h} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
+      </span>
+      <span class="proj-body">
+        <span class="proj-meta">
+          <span class={`badge badge-status-${project.status}`}>{project.status_label}</span>
+          <span class="proj-dates">{project.date_range}</span>
+        </span>
+        <h3 class="proj-title">{project.title}</h3>
+        <span class="proj-full text-muted">{project.full_title}</span>
+        <span class="proj-code">{project.summary}</span>
+      </span>
+      <span class="proj-toggle">
+        <span class="proj-toggle-label">{t.project_details}</span>
+        <svg class="proj-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </span>
+    </summary>
+    <dl class="proj-facts">
+      {rows.map(([label, value]) => (
+        <div class="proj-fact"><dt>{label}</dt><dd>{value}</dd></div>
+      ))}
+    </dl>
+  </details>
+</article>

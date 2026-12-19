@@ -2,6 +2,7 @@ type: conference
 authors: [augusto, olivero, moranjesus, leticia, claudio, aroba, tuya]
 date: 2020-08-03
 venue_short: "AITEST20 (C5)"
+venue_name: "2020 IEEE International Conference on Artificial Intelligence Testing (AITest 2020)"
 abstract: >-
   Artificial intelligence (AI) is a broad field whose prevalence in the health sector has
   increased during recent years. Clinical data are the basic staple that feeds intelligent
@@ -25,6 +26,6 @@ abstract: >-
 tags: [Anonymization, Software testing, Artificial intelligence, Health-Care Data, k-Anonymity]
 featured: true
 links:
-  pdf: "http://hdl.handle.net/10651/56868"
+  pdf: "https://hdl.handle.net/10651/56868"
   slides: "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/56868/2020_07_AITEST20_TDA_Presentation.pdf?sequence=9&isAllowed=y"
 projects: [testeamos]

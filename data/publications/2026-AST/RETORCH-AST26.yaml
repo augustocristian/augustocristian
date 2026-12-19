@@ -10,6 +10,8 @@ date: 2026-04-26
 venue_short: "AST'26 (C10)"
 core: "C"
 location: "Rio de Janeiro, Brazil"
+location_es: "Río de Janeiro, Brasil"
+location_it: "Rio de Janeiro, Brasile"
 title: >-
   A Framework for Similarity-based and Resource-aware Orchestration of End-to-End Test Cases
 abstract: >-
@@ -42,5 +44,3 @@ tags:
   - "End-to-End testing"
   - "Test orchestration"
 featured: false
-lat: -22.9068
-lng: -43.1729

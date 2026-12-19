@@ -8,4 +8,14 @@ export default defineConfig({
   // strips the space between adjacent inline elements (icon + label buttons).
   compressHTML: true,
   integrations: [citeBib()],
+  vite: {
+    build: {
+      // The one stylesheet is emitted as _astro/site.<hash>.css (Vite would name it after its first importer).
+      rolldownOptions: {
+        output: {
+          assetFileNames: (asset) => (asset.names?.some((n) => n.endsWith('.css')) ? '_astro/site.[hash][extname]' : '_astro/[name].[hash][extname]'),
+        },
+      },
+    },
+  },
 });

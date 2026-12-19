@@ -1,0 +1,44 @@
+---
+// Root 404.html — served by GitHub Pages and Netlify for any unknown URL.
+// English shell (header/footer), then one short block per language with links to the five sections.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { LANGS, loadI18n } from '../lib/i18n.js';
+
+const t = loadI18n('en');
+const sections = [
+  { path: '', key: 'nav_home' },
+  { path: 'publications/', key: 'nav_publications' },
+  { path: 'projects/', key: 'nav_projects' },
+  { path: 'teaching/', key: 'nav_teaching' },
+  { path: 'experience/', key: 'nav_experience' },
+];
+const blocks = LANGS.map(({ code, prefix }) => {
+  const d = loadI18n(code);
+  return {
+    code,
+    title: d.notfound_title,
+    body: d.notfound_body,
+    links: sections.map((s) => ({ url: `${prefix}${s.path}`, label: d[s.key] })),
+  };
+});
+---
+<BaseLayout lang="en" t={t} pagePath="" title={t.notfound_title} description={t.notfound_body} noindex>
+<main id="main">
+  <PageHeader heading={t.notfound_title} />
+
+  {blocks.map((b, i) => (
+    <section class={`section${i % 2 ? ' section-alt' : ''}`} lang={b.code}>
+      <div class="container">
+        <h2>{b.title}</h2>
+        <p class="text-muted">{b.body}</p>
+        <nav class="list-group" aria-label={b.title}>
+          {b.links.map((l) => (
+            <a class="list-row" href={l.url}>{l.label}</a>
+          ))}
+        </nav>
+      </div>
+    </section>
+  ))}
+</main>
+</BaseLayout>

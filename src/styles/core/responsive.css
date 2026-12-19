@@ -1,92 +1,32 @@
 /* =========================================================
-   Responsive breakpoints
+   Responsive overrides — loaded last. Size classes are documented in
+   core/tokens.css (compact ≤ 45em · medium ≤ 56.25em · regular > 56.25em).
    ========================================================= */
-@media (max-width: 900px) {
+@media (max-width: 56.25em) {
   .hero {
     grid-template-columns: 1fr;
-    gap: 2rem;
-    text-align: center;
+    gap: 1.75rem;
+    padding-block: 2rem 3.5rem;
   }
 
-  .hero-content {
-    order: 2;
-  }
-
+  /* Portrait becomes a compact round avatar above the name */
   .hero-photo-wrap {
-    order: 1;
-    width: min(60%, 240px);
+    order: -1;
+    justify-self: start;
+    width: 7.5rem;
   }
 
-  .hero-tagline {
-    margin-inline: auto;
-  }
-
-  .social-row,
-  .btn-row {
-    justify-content: center;
-  }
-
-  .grid-2,
-  .grid-3,
-  .awards-grid {
-    grid-template-columns: 1fr;
+  .hero-photo {
+    aspect-ratio: 1;
+    border-radius: 50%;
   }
 }
 
-@media (max-width: 720px) {
-  .nav-links {
-    position: absolute;
-    top: var(--header-height);
-    left: 0;
-    right: 0;
-    background: var(--color-bg);
-    border-bottom: var(--border-w) solid var(--color-border);
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    display: none;
-  }
-
-  .nav-links.is-open {
-    display: flex;
-  }
-
-  .nav-toggle {
-    display: flex;
-  }
-
+/* Compact: sections and cards tighten (card-head + filter layouts live in research/) */
+@media (max-width: 45em) {
   .section {
-    padding-block: 2.5rem;
-  }
-}
-
-/* Publications filter sidebar stacks on top for small screens */
-@media (max-width: 900px) {
-  .pub-layout {
-    grid-template-columns: 1fr;
+    padding-block: 3rem;
   }
 
-  .pub-filters {
-    position: static;
-  }
-}
-
-/* Subject lesson nav stacks above the content on small screens; the
-   nav-hidden class (toggle-driven, default hidden on mobile) still
-   governs visibility */
-@media (max-width: 900px) {
-  .subject-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .subject-nav {
-    position: static;
-    max-height: none;
-    border: var(--border-w) solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    padding: var(--space-3) var(--space-4);
-    margin-bottom: var(--space-4);
-  }
+  .card { padding: var(--space-4); }
 }
