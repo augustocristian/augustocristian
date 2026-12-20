@@ -29,7 +29,7 @@ const navItems = navBase.map((item) => ({ ...item, active: !is404 && !item.exter
 ---
 <header class="site-header">
   <div class="container nav">
-    <a class="nav-logo" href={prefix} aria-label={`${profile.name} — ${t.nav_aria_home}`}>
+    <a class="nav-logo" href={prefix} aria-label={`${profile.name}, ${t.nav_aria_home}`}>
       <img src="/img/org/org-giis.svg" alt="" class="nav-logo-img" width="50" height="36" />
       <span class="nav-wordmark">{profile.name}</span>
     </a>

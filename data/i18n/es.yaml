@@ -43,7 +43,6 @@ latest_heading: "Últimas publicaciones"
 # ── Página de publicaciones ────────────────────────────────────────────────
 # Encabezado
 page_pubs_heading: "Publicaciones"
-page_pubs_desc: "Lista completa de mis artículos de revista y ponencias en conferencias."
 # Barra de filtros
 filter_year: "Año"
 filter_type: "Tipo"
@@ -78,7 +77,6 @@ pub_overlay_aria: "Detalles de publicación"
 
 # ── Página de experiencia ──────────────────────────────────────────────────
 page_exp_heading: "Experiencia"
-page_exp_desc: "Formación académica, experiencia laboral, certificaciones e idiomas."
 exp_education: "Formación"
 exp_work: "Experiencia laboral"
 exp_awards: "Certificaciones"

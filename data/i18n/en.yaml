@@ -43,7 +43,6 @@ latest_heading: "Latest publications"
 # ── Publications page ──────────────────────────────────────────────────────
 # Header
 page_pubs_heading: "Publications"
-page_pubs_desc: "A complete list of my journal articles and conference papers."
 # Filter bar
 filter_year: "Year"
 filter_type: "Type"
@@ -77,7 +76,6 @@ pub_overlay_aria: "Publication details"
 
 # ── Experience page ────────────────────────────────────────────────────────
 page_exp_heading: "Experience"
-page_exp_desc: "Education, work experience, certifications and languages."
 exp_education: "Education"
 exp_work: "Work experience"
 exp_awards: "Certifications"

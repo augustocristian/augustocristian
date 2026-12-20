@@ -22,7 +22,7 @@ const languages = buildLanguageViewModels(loadLanguages(), lang);
 ---
 <BaseLayout lang={lang} t={t} pagePath="experience/" title={t.page_exp_heading} description={t.meta_desc_experience}>
 <main id="main">
-  <PageHeader heading={t.page_exp_heading} description={t.page_exp_desc} />
+  <PageHeader heading={t.page_exp_heading} />
 
   {bioBlocks.length > 0 && (
     <section class="section">
