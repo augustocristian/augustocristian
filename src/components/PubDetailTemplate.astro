@@ -6,6 +6,8 @@
 import PubBadges from './PubBadges.astro';
 import AuthorList from './AuthorList.astro';
 const { pub, t } = Astro.props;
+const read = pub.links.find(l => ['pdf', 'repo', 'doi', 'arxiv'].includes(l.type));
+const resources = pub.links.filter(l => l !== read);
 ---
 <template class="pub-detail-tpl">
 <div class="pub-detail">
@@ -16,18 +18,30 @@ const { pub, t } = Astro.props;
     <p class="pub-authors"><AuthorList authors={pub.authors} /></p>
     <p class="pub-venue pub-detail-venue">{pub.venue_display ?? pub.venue} <time class="pub-date" datetime={pub.date_iso}>{pub.date_formatted}</time></p>
     {pub.note && <p class="pub-note">{pub.note_href ? <a href={pub.note_href}>{pub.note}</a> : pub.note}</p>}
+    <div class="btn-row paper-actions">
+      {read && <a class="btn btn-primary btn-sm" href={read.url} target="_blank" rel="noopener">{read.label}</a>}
+      <button type="button" class="btn btn-sm" data-copy="bib">{t.copy_bib}</button>
+      <button type="button" class="btn btn-sm" data-copy="link">{t.copy_link}</button>
+    </div>
+    <span hidden data-bib={JSON.stringify(pub.bibText)}></span>
+    <span role="status" data-copy-status data-success={t.copy_success} data-failure={t.copy_failure}></span>
   </header>
 
   <section class="pub-detail-section">
     <h3 class="pub-detail-section-head">{t.pub_detail_abstract}</h3>
     <div class="sheet-group"><p class="pub-detail-abstract" lang={pub.abstract_lang}>{pub.abstract}</p></div>
+    {pub.has_tags && (
+      <div class="tag-row pub-detail-tags">
+        {pub.tags.map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+    )}
   </section>
 
-  {pub.links.length > 0 && (
+  {resources.length > 0 && (
     <section class="pub-detail-section">
       <h3 class="pub-detail-section-head">{t.pub_detail_links}</h3>
       <div class="sheet-group">
-        {pub.links.map((l) => (
+        {resources.map((l) => (
           <a class="sheet-row" href={l.url} target="_blank" rel="noopener" aria-describedby="pub-detail-title">
             <span class="sheet-row-icon" aria-hidden="true"><Fragment set:html={l.icon_svg} /></span>
             <span class="sheet-row-main">{l.label}</span>

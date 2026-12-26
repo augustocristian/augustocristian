@@ -2,8 +2,6 @@
 
 .nw { white-space: nowrap; }   /* "end-to-end" never breaks at its hyphens */
 
-.section-continued { padding-top: 0; }
-
 /* ── Research band: unequal themes, no cards ── */
 .research-band .container > * { min-width: 0; }
 
@@ -65,6 +63,20 @@
 .evidence a:hover, .evidence a:focus-visible { color: var(--color-accent); text-decoration: underline; }
 .evidence span { color: var(--color-text-muted); text-align: right; font-variant-numeric: tabular-nums; }
 
+.research-path { position: relative; }
+.research-path li { position: relative; padding-left: 1.4rem; align-items: baseline; }
+.research-path li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.05rem;
+  width: .56rem;
+  height: .56rem;
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+.research-path li:first-child::before { top: .45rem; }
+.research-path a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .2em; }
 .theme-projects { margin: 0.9rem 0 0; font-size: var(--step--1); color: var(--color-text-muted); }
 .theme-projects a { color: inherit; }
 .theme-projects a:hover { color: var(--color-accent); }

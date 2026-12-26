@@ -13,7 +13,11 @@
 
 .hero > * { min-width: 0; }   /* big text may shrink a track, never widen the page */
 
+.hero-content { container-type: inline-size; }
+
 .hero-content h1 {
+  /* the full name stays on one line whenever the column allows it */
+  font-size: max(2.5rem, min(var(--step-4), 12.5cqi));
   margin-bottom: 1.25rem;
   overflow-wrap: anywhere;
 }
@@ -39,6 +43,8 @@
 }
 
 .hero-roles a:hover { color: var(--color-accent); }
+
+.hero-affiliations { margin: 1.5rem 0 0; }
 
 .hero-lead {
   font-size: var(--step-1);
@@ -92,7 +98,7 @@
 }
 
 @media (max-width: 56.25em) {
-  .hero .hero-photo-wrap { width: min(14rem, 60%); justify-self: start; }
+  .hero .hero-photo-wrap { width: min(7rem, 42%); justify-self: start; }
   .hero .hero-photo { aspect-ratio: 4 / 5; border-radius: var(--radius-xl); }
 }
 

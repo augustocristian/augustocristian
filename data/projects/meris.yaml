@@ -6,11 +6,12 @@ summary: "PID2025-168494OB-C32"
 status: open
 date_start: 2026-09-01
 date_end: 2029-08-31
-image: "img/projects/aei-mciu.png"
+image: "img/projects/ministeriocienciainovuniv.svg"
+image_preview: "img/projects/ministeriocienciainovuniv.webp"
 funding_type: administration
-funding_body: "Ministry of Science and Innovation (PID2025-168494OB-C32)"
-funding_body_es: "Ministerio de Ciencia e Innovación (PID2025-168494OB-C32)"
-funding_body_it: "Ministero della Scienza e dell'Innovazione (PID2025-168494OB-C32)"
+funding_body: "Ministry of Science, Innovation and Universities (PID2025-168494OB-C32)"
+funding_body_es: "Ministerio de Ciencia, Innovación y Universidades (PID2025-168494OB-C32)"
+funding_body_it: "Ministero della Scienza, dell'Innovazione e delle Università (PID2025-168494OB-C32)"
 amount_eur: 175000
 partners: "University of Oviedo"
 partners_es: "Universidad de Oviedo"

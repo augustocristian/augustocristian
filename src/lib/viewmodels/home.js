@@ -22,6 +22,7 @@ export function buildHomeViewModel({ profile, publications, projects, lang, pref
     if (!pub) return null;
     return {
       url: pub.pub_page_url,
+      featured: pub.featured,
       label: spec.label || pub.title.split(':')[0].trim(),
       title_lang: spec.label ? undefined : pub.title_lang,
       meta: spec.meta || venueOf(pub),
@@ -45,15 +46,20 @@ export function buildHomeViewModel({ profile, publications, projects, lang, pref
     evidence: evidence({ id: a.publication, label: a.label }),
   } : null;
 
-  // Selected + latest: a title is never shown twice on the page.
-  const shown = new Set();
-  const featured = publications.filter((p) => p.featured).sort(byDateDesc('date'));
-  featured.forEach((p) => shown.add(normTitle(p.title)));
-  const latest = publications
-    .filter((p) => !p.featured && !shown.has(normTitle(p.title)))
-    .sort(byDateDesc('date'))
-    .filter((p) => (shown.has(normTitle(p.title)) ? false : (shown.add(normTitle(p.title)), true)))
-    .slice(0, 3);
+  // Keep the chronology independent of editorial selection.
+  const seen = new Set();
+  const latest = [...publications].sort(byDateDesc('date')).filter(p => {
+    const key = normTitle(p.title);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 3);
 
-  return { themes, also, featured, latest, total: publications.length };
+  // The main line tells the full story. Other lines highlight one paper each.
+  for (const theme of themes) {
+    if (theme.lead || theme.evidence.length < 2) continue;
+    const pick = theme.evidence.find(e => e.featured);
+    theme.evidence = [pick ?? theme.evidence[0]];
+  }
+  return { themes, also, latest, total: publications.length };
 }

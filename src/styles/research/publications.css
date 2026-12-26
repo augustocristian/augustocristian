@@ -230,9 +230,15 @@
 .pager { justify-content: center; margin-top: var(--space-5); }
 .pager[hidden] { display: none; }
 
+/* Compact rows. Tags and abstract live in the detail sheet, which
+   needs JS, so rows keep them when scripting is off. */
+@media (scripting: enabled) {
+  .pub-card .tag-row,
+  .pub-card .pub-abstract-details { display: none; }
+}
+
 /* Home: cards that reuse the head keep the same rhythm */
 .card-link .pub-authors { margin-top: var(--space-2); }
-.feature-grid .pub-venue { margin-bottom: var(--space-3); }
 
 /* =========================================================
    Detail sheet (<dialog>)
@@ -298,7 +304,11 @@
   padding: 0 var(--space-6) var(--space-6);
 }
 
+.paper-actions { margin-top: var(--space-4); gap: var(--space-2); }
+.paper-actions .btn { padding-inline: var(--space-3); font-size: var(--text-subhead); }
+[data-copy-status]:not(:empty) { display: block; margin-top: var(--space-2); font-size: var(--text-subhead); }
 .pub-detail-head { margin-bottom: var(--space-5); }
+.pub-detail-tags { gap: 0.375rem; margin-top: var(--space-3); }
 .pub-detail-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: var(--space-3); }
 .pub-detail-title {
   margin: 0;

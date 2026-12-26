@@ -1,0 +1,28 @@
+---
+// One work-experience post on the timeline.
+import TimelineItem from './TimelineItem.astro';
+import AuthorChip from './AuthorChip.astro';
+const { exp, t } = Astro.props;
+---
+<TimelineItem dateRange={exp.date_range} heading={exp.position} note={exp.position_note} current={!exp.date_end} currentLabel={t.exp_current}>
+  <Fragment slot="org">
+    {exp.org_logos.map((logo) => <img src={`/${logo.path}`} alt="" class="timeline-org-logo" width="26" height="26" loading="lazy" decoding="async" />)}
+    <a href={exp.company_url} target="_blank" rel="noopener">{exp.company_name}</a>
+  </Fragment>
+  {exp.location && <Fragment slot="place">{exp.location}</Fragment>}
+  {exp.has_collaborator && <p class="timeline-collaborator"><span class="timeline-collaborator-label">{t.exp_collaborator}</span> <AuthorChip author={exp.collaborator} /></p>}
+  {exp.summary_html && <div class="timeline-summary" set:html={exp.summary_html} />}
+  {exp.has_teaching && (
+    <details class="timeline-details">
+      <summary>{exp.teaching_summary}</summary>
+      {exp.has_degrees && (
+        <div class="degree-chips">
+          {exp.degrees.map((d) => (
+            <span class="degree-chip">{d.has_logo && <img src={`/${d.logo}`} alt="" class="degree-chip-logo" width="19" height="19" loading="lazy" decoding="async" />}<span>{d.name}</span></span>
+          ))}
+        </div>
+      )}
+      {exp.has_subjects && <ul class="timeline-subjects">{exp.subjects.map((s) => <li>{s.name}</li>)}</ul>}
+    </details>
+  )}
+</TimelineItem>

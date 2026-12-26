@@ -1,0 +1,19 @@
+---
+// One row of the teaching summary: school logo, name + school, level capsules
+// (subjects only) and the number of academic years.
+const { item, t, extra = false } = Astro.props;
+const levelLabel = { grado: t.teaching_level_degree, master: t.teaching_level_master };
+---
+<li class={extra ? 'tr-extra' : undefined}>
+  {item.school && <img class="tr-item-logo" src={`/${item.school.logo}`} alt="" width="36" height="36" loading="lazy" decoding="async" />}
+  <span class="tr-item-text">
+    <span class="tr-item-name">{item.name}</span>
+    {item.school && <span class="tr-item-school">{t[`school_${item.school.id}`]}</span>}
+  </span>
+  <span class="tr-item-aside">
+    {item.levels.length > 0 && (
+      <span class="tr-item-tags">{item.levels.map((l) => <span class="tr-item-tag">{levelLabel[l]}</span>)}</span>
+    )}
+    <span class="tr-item-years">{t.teaching_stat_years}: {item.years}</span>
+  </span>
+</li>

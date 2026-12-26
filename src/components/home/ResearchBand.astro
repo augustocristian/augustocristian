@@ -14,11 +14,11 @@ const minor = home.themes.filter((th) => !th.lead);
         <h3 set:html={nowrapE2E(lead.title)} />
         <p set:html={nowrapE2E(lead.summary)} />
         <div class="theme-side">
-          <ul class="evidence">
+          <ol class="evidence research-path">
             {lead.evidence.map((e) => (
               <li><a href={e.url} lang={e.title_lang}>{e.label}</a><span>{e.meta}</span></li>
             ))}
-          </ul>
+          </ol>
           {lead.projects.length > 0 && (
             <p class="theme-projects">{t.pub_related_projects}: {lead.projects.map((p, i) => (<Fragment>{i > 0 && ', '}<a href={p.url}>{p.title}</a></Fragment>))}</p>
           )}

@@ -2,22 +2,25 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import ProjectCard from '../../../components/ProjectCard.astro';
-import { langStaticPaths, loadI18n } from '../../../lib/i18n.js';
-import { loadProjects } from '../../../lib/data.js';
-import { buildProjectViewModels } from '../../../lib/viewmodels.js';
+import { langStaticPaths, loadI18n, prefixFor } from '../../../lib/i18n.js';
+import { loadProjects, loadPublications, loadCoauthors } from '../../../lib/data.js';
+import { buildPublicationViewModels, byDateDesc, buildProjectViewModels } from '../../../lib/viewmodels.js';
 
 export function getStaticPaths() { return langStaticPaths(); }
 
 const { lang } = Astro.props;
 const t = loadI18n(lang);
 // View model sorts oldest-first; a gallery wants newest first, ongoing on top.
-const all = buildProjectViewModels(loadProjects(), lang, t).reverse();
+const projects = loadProjects();
+const all = buildProjectViewModels(projects, lang, t).reverse();
+const papers = buildPublicationViewModels(loadPublications(), loadCoauthors(),
+  Object.fromEntries(projects.map(p => [p.id, p])), lang, prefixFor(lang), t).sort(byDateDesc('date'));
 const groups = [
   { key: 'open', label: t.project_ongoing, items: all.filter((p) => p.status === 'open') },
   { key: 'closed', label: t.project_group_completed, items: all.filter((p) => p.status !== 'open') },
 ].filter((g) => g.items.length);
 ---
-<BaseLayout lang={lang} t={t} pagePath="projects/" title={t.page_projects_heading} description={t.meta_desc_projects}>
+<BaseLayout lang={lang} t={t} pagePath="projects/" title={t.page_projects_title} description={t.meta_desc_projects}>
 <main id="main">
   <PageHeader heading={t.page_projects_heading} description={t.page_projects_desc} />
 
@@ -29,7 +32,7 @@ const groups = [
           <span class="proj-count" aria-hidden="true">{g.items.length}</span>
         </div>
         <div class="proj-grid">
-          {g.items.map((project, j) => <ProjectCard project={project} t={t} eager={i === 0 && j === 0} />)}
+          {g.items.map((project, j) => <ProjectCard project={project} papers={papers.filter(p => p.pub_projects.some(link => link.id === project.id))} t={t} eager={i === 0 && j === 0} />)}
         </div>
       </div>
     </section>

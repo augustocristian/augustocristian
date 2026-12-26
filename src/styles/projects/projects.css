@@ -2,7 +2,7 @@
    Projects — gallery of large cards (collections.md › grid),
    each a <details> that opens an inset grouped list
    (disclosure-controls.md, lists-and-tables.md › Style).
-   Logos are transparent PNGs that sit directly on the card (no
+   Logos are transparent SVG/PNG files that sit directly on the card (no
    backing plate, owner preference); the one dark wordmark is
    lightened on the dark theme (.proj-img--adapt).
    ========================================================= */
@@ -57,8 +57,11 @@
 .proj-plate {
   display: grid;
   place-items: center;
-  aspect-ratio: 16 / 9;
-  padding: var(--space-5);
+  aspect-ratio: 3 / 1;
+  width: 100%;
+  max-width: 22rem;
+  align-self: center;
+  padding: var(--space-3);
 }
 .proj-plate img {
   max-width: 100%;
@@ -119,9 +122,7 @@ html[data-theme="dark"] .proj-img--adapt { filter: invert(1) hue-rotate(180deg);
   font-size: var(--step--1);
   font-weight: 600;
 }
-/* The SVG chevron is replaced by the shared disclosure chevron drawn on
-   .proj-toggle::after (components.css) */
-.proj-chevron { display: none; }
+/* The disclosure chevron is .proj-toggle::after (components.css). */
 
 /* Inset grouped list inside the card (.proj-facts is a .grouped--inset list) */
 .proj-facts {
@@ -143,17 +144,30 @@ html[data-theme="dark"] .proj-img--adapt { filter: invert(1) hue-rotate(180deg);
   overflow-wrap: anywhere;
 }
 
-/* A lone card (e.g. the single ongoing project) spans the row, plate beside text */
+/* A card alone on its row (single ongoing project, odd last one) spans it, plate beside text */
 @media (min-width: 45.0625em) {
-  .proj-grid:has(> .proj-item:only-child) { grid-template-columns: 1fr; }
-  .proj-grid:has(> .proj-item:only-child) .proj-card > summary {
+  .proj-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .proj-item:last-child:nth-child(odd) .proj-card > summary {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-areas: "plate body" "plate toggle";
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    grid-template-areas: "body plate" "toggle plate";
     align-items: center;
     column-gap: var(--space-5);
   }
-  .proj-grid:has(> .proj-item:only-child) .proj-plate { grid-area: plate; aspect-ratio: 16 / 10; height: 100%; min-height: 14rem; }
-  .proj-grid:has(> .proj-item:only-child) .proj-body { grid-area: body; align-self: end; }
-  .proj-grid:has(> .proj-item:only-child) .proj-toggle { grid-area: toggle; align-self: start; }
+  .proj-item:last-child:nth-child(odd) .proj-plate { grid-area: plate; justify-self: center; }
+  .proj-item:last-child:nth-child(odd) .proj-body { grid-area: body; align-self: end; }
+  .proj-item:last-child:nth-child(odd) .proj-toggle { grid-area: toggle; align-self: start; }
 }
+.project-papers { padding: 0 var(--space-5) var(--space-4); }
+.project-papers h4 { margin: 0 0 var(--space-2); }
+.project-papers ul { list-style: none; padding: 0; margin: 0; }
+.project-papers li {
+  display: flex;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-subhead);
+  overflow-wrap: anywhere;
+}
+.project-papers time { flex: none; white-space: nowrap; color: var(--color-text-muted); }
+.project-papers a { color: var(--color-accent); }

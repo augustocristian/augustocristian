@@ -51,6 +51,7 @@
 
 /* ── Summary: inset grouped lists ────────────────────────── */
 .tr-lists {
+  margin-top: var(--space-5);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-6) var(--space-5);
@@ -139,13 +140,52 @@
   white-space: nowrap;
 }
 
+/* Rest of both lists, behind one "Show more" (≥44px summary, shared chevron) */
+.teaching-record .tr-items li.tr-extra { display: none; }
+.teaching-record:has(.tr-more[open]) .tr-items li.tr-extra { display: flex; }
+.tr-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch);
+  margin-block: var(--space-1);
+  padding-inline: var(--space-4);
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+  list-style: none;
+}
+.tr-more > summary::-webkit-details-marker { display: none; }
+.tr-more > summary:focus-visible {
+  outline: 3px solid var(--color-ring);
+  outline-offset: -3px;
+  border-radius: var(--radius-sm);
+}
+.tr-more:not([open]) .tr-more-close,
+.tr-more[open] .tr-more-open { display: none; }
+
 @media (max-width: 56.25em) {
   .tr-lists { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 30em) {
+  .tr-stat { padding-inline: 0.375rem; }
+  .tr-stat:last-child { padding-right: 0; }
   .tr-items li { flex-wrap: wrap; row-gap: var(--space-2); }
-  .tr-item-aside { margin-left: calc(2.25rem + var(--space-3)); flex-direction: row; align-items: center; gap: var(--space-3); text-align: left; }
+  .tr-item-aside {
+    margin-left: calc(2.25rem + var(--space-3));
+    flex: 1 1 100%;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: left;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .tr-item-tags { justify-content: flex-start; }
+  .tr-item-tag { white-space: normal; flex-shrink: 1; }
+  .tr-items li, .tr-stat { overflow-wrap: anywhere; }
 }
 
 /* ── TFG / TFM: filter bar, set into the page rather than boxed ─ */
@@ -171,10 +211,37 @@
 .thesis-empty[hidden] { display: none; }
 
 /* Search first (search-fields.md › Best practices), facets below it */
-.thesis-section .filter-footer { order: -1; }
+.thesis-section .filter-body {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+}
+.thesis-section .filter-footer { margin-left: auto; }
+@media (max-width: 45em) {
+  .thesis-section .filter-body .filter-search { flex-basis: 100%; min-width: 0; }
+}
+.extra-filters { min-width: 0; max-width: 100%; }
+.extra-filters .filter-label { overflow-wrap: anywhere; }
+.extra-filters summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  cursor: pointer;
+  padding: .65rem .25rem;
+  color: var(--color-accent);
+  min-height: var(--touch);
+  font-size: var(--text-subhead);
+}
+.extra-filters summary::-webkit-details-marker { display: none; }
+.extra-filters[open] { flex-basis: 100%; }
+.extra-filters .filter-group { margin-block: var(--space-3); }
+.thesis-section .filter-footer[hidden], .thesis-page-size[hidden] { display: none; }
+.thesis-section .filter-body { gap: var(--space-2); }
+.thesis-section .filter-body .filter-buttons { min-width: 0; }
 
 .thesis-section .filter-search {
-  flex: 1 1 16rem;
+  flex-grow: 1;
   background: var(--color-fill);
   border-radius: var(--radius-md);
   font-size: var(--step-0);
@@ -188,7 +255,7 @@
   font-weight: 500;
 }
 
-.thesis-section .filter-body { gap: var(--space-4); }
+
 
 @media (max-width: 45em) {
   /* label above its chips: tight to them, clearly apart from the previous facet */
@@ -212,6 +279,33 @@
   .thesis-section .filter-buttons:has(> [data-filter="year"])::-webkit-scrollbar { display: none; }
   .thesis-section .filter-buttons:has(> [data-filter="year"]) .filter-btn { flex: none; scroll-snap-align: start; }
 }
+
+/* Results line + page-size picker above the list; the pager sits below it */
+.thesis-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+  font-size: var(--step--1);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.thesis-results { margin: 0; }
+.thesis-results strong { font-weight: 600; color: var(--color-text); }
+.thesis-page-size { display: inline-flex; align-items: center; gap: var(--space-2); }
+.thesis-page-size select {
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-fill);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.thesis-page-size option { background: var(--color-surface); }
 
 /* ── TFG / TFM: one grouped list, a row per project ──────── */
 /* .thesis-list is a .grouped list (core/components.css): hidden rows leave no stray rule */

@@ -21,7 +21,7 @@ const iconMail = loadIcon('mail');
   <div class="hero-content">
     <h1 id="hero-title">{profile.name}</h1>
     <ul class="hero-roles">
-      {roles.map((o) => (
+      {roles.slice(0, 1).map((o) => (
         <li><strong>{localize(o, 'role', lang)}</strong>, <a href={o.url} target="_blank" rel="noopener">{localize(o, 'name', lang)}</a></li>
       ))}
     </ul>
@@ -30,6 +30,11 @@ const iconMail = loadIcon('mail');
       <a class="btn btn-primary" href={`${prefix}publications/`}>{t.btn_view_publications} <Fragment set:html={iconArrow} /></a>
       <a class="btn btn-secondary" href={`/${profile.cv}`} target="_blank" rel="noopener"><Fragment set:html={iconDownload} /> {t.btn_download_cv}</a>
     </div>
+    <ul class="hero-roles hero-affiliations">
+      {roles.slice(1).map((o) => (
+        <li><strong>{localize(o, 'role', lang)}</strong>, <a href={o.url} target="_blank" rel="noopener">{localize(o, 'name', lang)}</a></li>
+      ))}
+    </ul>
     <div class="hero-reach">
       <a class="hero-mail" href={mail?.url ?? `mailto:${profile.email}`}><Fragment set:html={iconMail} /> {profile.email}</a>
       <div class="hero-profiles" role="group" aria-label={t.profiles_aria}>
@@ -37,8 +42,10 @@ const iconMail = loadIcon('mail');
       </div>
     </div>
   </div>
-  <div class="hero-photo-wrap">
+  <picture class="hero-photo-wrap">
+    <source type="image/webp" media="(max-width: 56.25em)" srcset="/img/profile-280.webp 2x, /img/profile-420.webp 3x" />
+    <source type="image/webp" srcset="/img/profile-420.webp 1x, /img/profile-640.webp 1.5x" />
     <img class="hero-photo" src={`/${profile.photo}`} alt=""
          width="640" height="640" fetchpriority="high" decoding="async" />
-  </div>
+  </picture>
 </section>

@@ -31,29 +31,49 @@ export function initTheme() {
     else btn.setAttribute('aria-pressed', String(dark));
   }
 
+  // Storage can be blocked by the browser: the toggle still works for this page view.
+  function store(theme) {
+    try {
+      if (theme) localStorage.setItem('theme', theme);
+      else localStorage.removeItem('theme');
+    } catch { /* the choice is not remembered */ }
+  }
+
   btn.addEventListener('click', () => {
     const next = isDark() ? 'light' : 'dark';
-    if ((next === 'dark') === mq.matches) {
-      delete html.dataset.theme;
-      localStorage.removeItem('theme');
-    } else {
-      html.dataset.theme = next;
-      localStorage.setItem('theme', next);
-    }
+    const followsSystem = (next === 'dark') === mq.matches;
+    if (followsSystem) delete html.dataset.theme;
+    else html.dataset.theme = next;
     syncLabel();
+    store(followsSystem ? '' : next);
   });
+
+  // The theme may have changed on another page: re-read it when Back/Forward restores
+  // this page from memory (the <head> script does not run again) or another tab stores it.
+  function resync() {
+    let stored;
+    try { stored = localStorage.getItem('theme'); } catch { return; }
+    if (stored === 'light' || stored === 'dark') html.dataset.theme = stored;
+    else delete html.dataset.theme;
+    syncLabel();
+  }
+  globalThis.addEventListener('pageshow', (e) => { if (e.persisted) resync(); });
+  globalThis.addEventListener('storage', (e) => { if (e.key === 'theme' || e.key === null) resync(); });
   mq.addEventListener('change', syncLabel);
   syncLabel();
 }
 
 // ── New-tab announcement ─────────────────────────────────────────────────────
-// Appends a visually hidden " (opens in a new tab)" to target=_blank links once.
+// Adds " (opens in a new tab)" to target=_blank links once: to the aria-label when the
+// link has one (it hides any inner text from assistive tech), else as visually hidden text.
 // The text comes from <body data-new-tab>, so no copy lives in the script.
 export function announceNewTab(root = document) {
   const label = document.body.dataset.newTab;
   if (!label) return;
   root.querySelectorAll('a[target="_blank"]:not([data-new-tab-done])').forEach((a) => {
     a.dataset.newTabDone = '';
+    const name = a.getAttribute('aria-label');
+    if (name) { a.setAttribute('aria-label', `${name} (${label})`); return; }
     const span = document.createElement('span');
     span.className = 'visually-hidden';
     span.textContent = ` (${label})`;
@@ -77,6 +97,7 @@ export function initNav() {
     toggle.classList.toggle('is-open', isOpen);
     toggle.setAttribute('aria-expanded', String(isOpen));
     setBehind(isOpen);
+    if (isOpen) links.querySelector('a')?.focus();
   });
 
   function close() {
@@ -85,6 +106,12 @@ export function initNav() {
     toggle.setAttribute('aria-expanded', 'false');
     setBehind(false);
   }
+
+  matchMedia('(max-width: 45em)').addEventListener('change', () => {
+    if (!links.classList.contains('is-open')) return;
+    close();
+    if (!document.activeElement?.getClientRects().length) links.querySelector('a')?.focus();
+  });
 
   // Keep Tab inside the header (the sheet) while it is open.
   header?.addEventListener('keydown', (e) => {
@@ -146,27 +173,59 @@ export function initFilters() {
     const items  = filterItems(target);
     if (!items.length) return;
 
-    // The skip link points at the results line; if the caller's id differs from
-    // `<target>-results`, fall back to the [data-count-for] element's own id.
-    root.querySelectorAll('.filter-skip').forEach((a) => {
-      const id = a.getAttribute('href')?.slice(1);
-      if (id && document.getElementById(id)) return;
-      const live = document.querySelector(`[data-count-for="${target}"]`);
-      if (live?.id) a.setAttribute('href', `#${live.id}`);
-    });
-
     const searchInput = root.querySelector('[data-search]');
     const searchField = root.dataset.searchField || '';
     const buttons     = Array.from(root.querySelectorAll('.filter-btn'));
     const active      = new Map(); // facet name -> Set of active values
-    let query = '';
+    const normalize = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim();
+    for (const item of items) item.search = normalize(item.data[searchField] ?? '');
+    let terms = [];
 
-    const pageSize  = Number(root.dataset.pageSize) || 0;
-    const pager     = pageSize ? document.querySelector(`[data-pager-for="${target}"]`) : null;
+    let pageSize    = Number(root.dataset.pageSize) || 0; // 0 = everything on one page
+    const paginated = pageSize > 0;
+    const sizeSelect = document.querySelector(`[data-page-size-for="${target}"]`);
+    const pager     = paginated ? document.querySelector(`[data-pager-for="${target}"]`) : null;
     const countWrap = document.querySelector(`[data-count-for="${target}"]`);
     const countEl   = root.querySelector('.filter-count-n') || countWrap?.querySelector('.filter-count-n');
     const rangeEl   = countWrap?.querySelector('.filter-range');
     let page = 1;
+
+    // Only public catalog filters belong in shared URLs. Student searches stay local.
+    const catalog = target === '#pub-list';
+    const facets = new Set(buttons.map(b => b.dataset.filter));
+    function readCatalog() {
+      const params = new URLSearchParams(location.search);
+      searchInput.value = params.get('q') || '';
+      terms = normalize(searchInput.value).split(/\s+/).filter(Boolean);
+      page = Math.max(1, parseInt(params.get('page'), 10) || 1);
+      active.clear();
+      for (const btn of buttons) {
+        const { filter, value } = btn.dataset;
+        const selected = params.getAll(filter).includes(value);
+        setActive(btn, selected);
+        if (!selected) continue;
+        if (!active.has(filter)) active.set(filter, new Set());
+        active.get(filter).add(value);
+      }
+    }
+
+    function updateCatalog() {
+      const url = new URL(location.href);
+      const params = url.searchParams;
+      for (const key of ['q', 'page', ...facets]) params.delete(key);
+      if (searchInput.value.trim()) params.set('q', searchInput.value.trim());
+      for (const [facet, values] of active) {
+        for (const value of values) params.append(facet, value);
+      }
+      if (page > 1) params.set('page', String(page));
+      if (url.href !== location.href) {
+        // Browsers may refuse too many URL updates in a short time; filtering must go on.
+        try { history.replaceState(history.state, '', url); } catch { /* the next change updates it */ }
+      }
+      document.querySelectorAll('.lang-switcher a').forEach(link => {
+        link.search = url.search;
+      });
+    }
 
     function matches(item) {
       for (const [facet, set] of active) {
@@ -174,7 +233,7 @@ export function initFilters() {
         const values = new Set((item.data[facet] ?? '').split(/\s+/).filter(Boolean));
         if (![...set].some((v) => values.has(v))) return false;
       }
-      return !query || (item.data[searchField] ?? '').includes(query);
+      return terms.every(term => item.search.includes(term));
     }
 
     function applyFilters() {
@@ -191,9 +250,28 @@ export function initFilters() {
       const emptyEl = document.querySelector(`[data-empty-for="${target}"]`);
       if (emptyEl) emptyEl.hidden = matched.length > 0;
       const activeN = [...active.values()].reduce((n, set) => n + set.size, 0);
+      if (sizeSelect) {
+        const minimum = Number(sizeSelect.options[0].value);
+        sizeSelect.closest('label').hidden = matched.length <= minimum;
+        root.querySelector('.filter-footer').hidden = !activeN && !terms.length;
+      }
       const badge = root.querySelector('[data-active-count]');
-      if (badge) { badge.textContent = String(activeN); badge.hidden = activeN === 0; }
-      if (rangeEl) rangeEl.textContent = shown.length ? `${start + 1}–${start + shown.length}` : '0';
+      if (badge) {
+        const n = activeN - (active.get('kind')?.size || 0);
+        badge.textContent = String(n);
+        badge.hidden = n === 0;
+      }
+      if (rangeEl) {
+        rangeEl.textContent = shown.length ? `${start + 1}–${start + shown.length}` : '0';
+        countWrap.hidden = !catalog && !matched.length;
+        countWrap.querySelector('.filter-standard').hidden = matched.length < 2;
+        countWrap.querySelector('.filter-small').textContent = matched.length === 0
+          ? countWrap.dataset.zero || '' : matched.length === 1 ? countWrap.dataset.one : '';
+      }
+      if (catalog) {
+        document.querySelector('.pub-indicators-note').hidden = !matched.length;
+        updateCatalog();
+      }
       renderPager(totalPages);
     }
 
@@ -220,7 +298,7 @@ export function initFilters() {
           // The pager is rebuilt, so the focused button is gone: continue reading
           // at the first visible row instead of dropping focus to <body>.
           const row = [...list?.querySelectorAll('[data-filter-item]') ?? []].find((el) => el.style.display !== 'none');
-          const focusable = row?.querySelector('.pub-open, a[href], button') ?? row;
+          const focusable = row?.querySelector('.pub-open, .thesis-body h3') ?? row;
           if (focusable === row && row) row.tabIndex = -1;
           focusable?.focus({ preventScroll: true });
         });
@@ -250,7 +328,7 @@ export function initFilters() {
     });
 
     searchInput?.addEventListener('input', () => {
-      query = searchInput.value.toLowerCase();
+      terms = normalize(searchInput.value).split(/\s+/).filter(Boolean);
       page = 1;
       applyFilters();
     });
@@ -259,12 +337,45 @@ export function initFilters() {
       active.forEach((set) => set.clear());
       clearActive(buttons);
       if (searchInput) searchInput.value = '';
-      query = '';
+      terms = [];
+      page = 1;
+      applyFilters();
+      if (sizeSelect) searchInput?.focus();
+    });
+
+    sizeSelect?.addEventListener('change', () => {
+      pageSize = Number(sizeSelect.value) || 0;
       page = 1;
       applyFilters();
     });
 
-    if (pageSize) applyFilters();
+    if (catalog) readCatalog();
+    root.querySelector('.extra-filters')?.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector('summary').focus();
+    });
+    if (paginated) {
+      // Browsers may restore the <select> after a reload: follow what it shows.
+      if (sizeSelect) pageSize = Number(sizeSelect.value) || 0;
+      applyFilters();
+      document.querySelector('[data-empty-reset]')?.addEventListener('click', () => {
+        root.querySelector('.filter-reset').click();
+        searchInput?.focus();
+      });
+      document.querySelector(target)?.addEventListener('show-paper', (event) => {
+        const row = event.target.closest('[data-filter-item]');
+        if (!row || row.style.display !== 'none') return;
+        let index = items.filter(matches).findIndex(item => item.el === row);
+        if (index < 0) {
+          root.querySelector('.filter-reset').click();
+          index = items.findIndex(item => item.el === row);
+        }
+        page = 1 + Math.floor(index / pageSize);
+        applyFilters();
+        row.scrollIntoView({ block: 'center', behavior: 'instant' });
+      });
+    }
   });
 }
 
@@ -358,8 +469,12 @@ export function initPubDetail() {
     return label();
   }
 
-  function open(tpl, from = null) {
+  function open(tpl, from) {
     opener = from;
+    const paperHash = '#' + from.closest('.pub-card').id;
+    if (location.hash !== paperHash) {
+      history.pushState({ paper: true }, '', paperHash);
+    }
     fill(tpl);
     dialog.showModal();
     body.scrollTop = 0;
@@ -387,7 +502,9 @@ export function initPubDetail() {
   function restoreFocus() {
     document.body.style.overflow = '';
     // Drop a paper hash so a reload does not reopen a sheet the visitor dismissed.
-    if (templateFor(globalThis.location.hash.slice(1))) {
+    if (history.state?.paper) {
+      history.back();
+    } else if (templateFor(globalThis.location.hash.slice(1))) {
       history.replaceState(null, '', globalThis.location.pathname + globalThis.location.search);
     }
     if (opener?.isConnected) opener.focus({ preventScroll: true });
@@ -435,13 +552,46 @@ export function initPubDetail() {
   });
   dialog.addEventListener('close', restoreFocus);
 
+  body.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    const status = body.querySelector('[data-copy-status]');
+    status.textContent = '';
+    try {
+      const value = button.dataset.copy === 'bib'
+        ? JSON.parse(body.querySelector('[data-bib]').dataset.bib)
+        : location.origin + location.pathname + location.hash;
+      await navigator.clipboard.writeText(value);
+      status.textContent = status.dataset.success;
+    } catch {
+      status.textContent = status.dataset.failure;
+    }
+  });
+
+  // Related papers share one history entry so closing never reopens a previous sheet.
+  body.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.pathname !== location.pathname || !templateFor(link.hash.slice(1))) return;
+    event.preventDefault();
+    history.replaceState(history.state, '', link.hash);
+    syncFromHash();
+  });
+
   // Hash navigation: deep links on load, Related rows and Back/Forward.
   // An unknown/empty hash while the sheet is open (Back) closes it.
   function syncFromHash() {
     const id  = globalThis.location.hash.slice(1);
     const tpl = templateFor(id);
     // A deep link has no clicked row: focus returns to the paper's own title button.
-    if (tpl) { dialog.open ? swap(tpl) : open(tpl, document.getElementById(id)?.querySelector('.pub-open')); }
+    if (tpl) {
+      const card = document.getElementById(id);
+      if (dialog.open) swap(tpl);
+      else {
+        card.dispatchEvent(new Event('show-paper', { bubbles: true }));
+        open(tpl, card.querySelector('.pub-open'));
+      }
+    }
     else if (dialog.open) close();
   }
   globalThis.addEventListener('hashchange', syncFromHash);
@@ -475,12 +625,10 @@ export function initScrollReveal() {
   });
 
   // Which elements start on screen is decided by the observer's FIRST callback,
-  // never by measuring here. At DOMContentLoaded the webfonts have not swapped
-  // in yet (FontLinks.astro loads them async), so the page is still laid out in
-  // fallback metrics: getBoundingClientRect() put elements on the wrong side of
-  // the fold, they were marked "already visible", and they then never animated.
-  // The observer computes intersection after layout — and again whenever layout
-  // changes — so the font swap can no longer strand anything.
+  // never by measuring here: at DOMContentLoaded the layout is not final (images,
+  // filters), and a getBoundingClientRect() check marked elements on the wrong side
+  // of the fold as "already visible", so they never animated. The observer computes
+  // intersection after layout, and again whenever layout changes.
   //
   // One-shot, threshold 0: an element floats in as soon as its leading edge
   // enters the viewport, so the whole animation plays on screen.

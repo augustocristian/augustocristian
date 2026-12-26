@@ -18,13 +18,6 @@ export function slugify(str) {
   return String(str).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-export function truncate(text, maxLength) {
-  if (!text || text.length <= maxLength) return text;
-  const cut = text.slice(0, maxLength);
-  const lastSpace = cut.lastIndexOf(' ');
-  return `${cut.slice(0, lastSpace)}…`;
-}
-
 function mdInline(text) {
   return text
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
@@ -52,7 +45,11 @@ export function richTextBlocks(text) {
 
   for (const rawLine of text.split('\n')) {
     const line = rawLine.trim();
-    if (!line) continue;
+    if (!line) {
+      flushParagraph();
+      flushList(); // Blank lines separate blocks.
+      continue;
+    }
     const listMatch = line.match(/^[-*]\s+(.*)$/);
     if (listMatch) {
       flushParagraph();

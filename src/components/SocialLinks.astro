@@ -10,6 +10,6 @@ const social = profile.social.map((s) => ({ ...s, icon_svg: loadIcon(s.icon) }))
 ---
 <div class="social-row">
   {social.map((s) => (
-    <a class="social-link" href={s.url} target="_blank" rel="noopener" aria-label={localize(s, 'label', lang)} set:html={s.icon_svg} />
+    <a class="social-link" href={s.url} target={s.icon === 'mail' ? undefined : '_blank'} rel={s.icon === 'mail' ? undefined : 'noopener'} aria-label={localize(s, 'label', lang)} set:html={s.icon_svg} />
   ))}
 </div>

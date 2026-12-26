@@ -7,7 +7,7 @@ import PubDetailTemplate from '../../../components/PubDetailTemplate.astro';
 import FilterBar from '../../../components/FilterBar.astro';
 import { langStaticPaths, loadI18n, prefixFor } from '../../../lib/i18n.js';
 import { loadCoauthors, loadProjects, loadPublications } from '../../../lib/data.js';
-import { buildPublicationViewModels, buildAuthor, byDateDesc } from '../../../lib/viewmodels.js';
+import { buildPublicationViewModels, buildPublicationsJsonLd, buildAuthor, byDateDesc } from '../../../lib/viewmodels.js';
 
 export function getStaticPaths() { return langStaticPaths(); }
 
@@ -20,6 +20,7 @@ const projectsById = Object.fromEntries(projects.map((p) => [p.id, p]));
 
 const publications = buildPublicationViewModels(loadPublications(), coauthors, projectsById, lang, prefix, t);
 const allPublications = [...publications].sort(byDateDesc('date'));
+const jsonLd = [buildPublicationsJsonLd(allPublications, { lang, prefix, name: t.page_pubs_title })];
 
 const pubAuthorKeys = new Set(allPublications.flatMap((p) => p.data_authors.split(' ').filter(Boolean)));
 const filterYears = [...new Set(allPublications.map((p) => p.year))].sort((a, b) => Number(b) - Number(a));
@@ -31,7 +32,7 @@ const filterAuthorsList = Object.keys(coauthors)
 const filterGroups = [
   { label: t.filter_year, filter: 'year', display: 'chips',
     options: filterYears.map((y) => ({ value: y, label: y })) },
-  { label: t.filter_type, filter: 'type', display: 'segmented',
+  { label: t.filter_type, filter: 'type', display: 'chips',
     options: [
       { value: 'journal', label: t.filter_type_journal },
       { value: 'conference', label: t.filter_type_conference },
@@ -39,14 +40,14 @@ const filterGroups = [
   { label: t.filter_authors, filter: 'authors', kind: 'author',
     options: filterAuthorsList.map((a) => ({ value: a.key, label: a.name, avatar_path: a.avatar_path, initials: a.initials })) },
   ...(filterQuartiles.length > 0
-    ? [{ label: t.filter_quartile, filter: 'quartile', display: 'segmented',
+    ? [{ label: t.filter_quartile, filter: 'quartile', display: 'chips',
          options: filterQuartiles.map((q) => ({ value: q, label: q })) }]
     : []),
 ];
 ---
-<BaseLayout lang={lang} t={t} pagePath="publications/" title={t.page_pubs_heading} description={t.meta_desc_publications}>
+<BaseLayout lang={lang} t={t} pagePath="publications/" title={t.page_pubs_title} description={t.meta_desc_publications} jsonLd={jsonLd}>
 <main id="main">
-  <PageHeader heading={t.page_pubs_heading} description={t.page_pubs_desc} />
+  <PageHeader heading={t.page_pubs_heading} />
 
   <section class="section">
     <div class="container">
@@ -54,15 +55,15 @@ const filterGroups = [
 
         <aside class="pub-filters">
           <FilterBar variant="sidebar" heading={t.filters_heading} showCount={false} pageSize={10}
-                     searchable searchField="search" searchPlaceholder={t.filter_search}
+                     searchable searchField="search" searchPlaceholder={t.filter_search} shortPlaceholder={t.filter_short}
                      groups={filterGroups} target="#pub-list" total={allPublications.length}
                      resetLabel={t.filter_reset} collapseAfter={6}
-                     showAllLabel={t.filter_show_all} showLessLabel={t.filter_show_less} skipLabel={t.skip_to_results} />
+                     showAllLabel={t.filter_show_all} showLessLabel={t.filter_show_less} skipLabel={t.skip_to_results} skipHref="#publications-results" />
         </aside>
 
         <div class="pub-results">
-          <p class="filter-results-line" id="publications-results" tabindex="-1" data-count-for="#pub-list" role="status">
-            {t.filter_showing} <strong class="filter-range">1–{Math.min(10, allPublications.length)}</strong> {t.filter_of} <strong class="filter-count-n">{allPublications.length}</strong> {t.filter_results}
+          <p class="filter-results-line" id="publications-results" tabindex="-1" data-count-for="#pub-list" role="status" data-one={t.filter_one} data-zero={t.filter_zero}>
+            <span class="filter-standard">{t.filter_showing} <strong class="filter-range">1–{allPublications.length}</strong> {t.filter_of} <strong class="filter-count-n">{allPublications.length}</strong> {t.filter_results}</span><span class="filter-small"></span>
           </p>
           <p class="pub-indicators-note">{t.pub_indicators_note}</p>
           <div class="pub-list-surface">
@@ -79,7 +80,7 @@ const filterGroups = [
                 </div>
               ))}
             </div>
-            <p class="pub-empty" data-empty-for="#pub-list" role="status" hidden>{t.filter_no_results}</p>
+            <p class="pub-empty" data-empty-for="#pub-list" hidden>{t.filter_no_results} <button type="button" class="btn btn-secondary" data-empty-reset>{t.filter_reset}</button></p>
           </div>
           <nav class="pager" data-pager-for="#pub-list" aria-label={t.pager_aria}
                data-label-next={t.pager_next} data-label-last={t.pager_last}

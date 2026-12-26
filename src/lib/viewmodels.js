@@ -14,3 +14,4 @@ export { buildProjectViewModels } from './viewmodels/projects.js';
 export { buildThesisViewModels } from './viewmodels/theses.js';
 export { buildTeachingRecord } from './viewmodels/teaching.js';
 export { buildHomeViewModel, nowrapE2E } from './viewmodels/home.js';
+export { buildPublicationsJsonLd, personId, websiteId } from './viewmodels/structured-data.js';

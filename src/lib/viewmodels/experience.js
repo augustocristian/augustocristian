@@ -92,7 +92,6 @@ export function buildExperienceViewModels(experience, lang, t, coauthors, course
         location: localize(exp, 'location', lang) || exp.location,
         date_range: dateFmt.dateRange(exp.date_start, exp.date_end),
         org_logos: orgLogos,
-        has_org_logos: orgLogos.length > 0,
         degrees,
         has_degrees: degrees.length > 0,
         subjects,

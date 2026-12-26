@@ -25,7 +25,6 @@ export async function buildThesisViewModels(items, coauthors, lang) {
       kind: item.kind || '',
       title,
       student: item.student || '',
-      student_lower: (item.student || '').toLowerCase(),
       // Search matches the thesis title as well as the student (COPY-24).
       search_text: `${item.student || ''} ${title}`.toLowerCase(),
       // Structured person for AuthorChip: Gravatar photo when the (optional)

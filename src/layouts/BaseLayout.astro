@@ -2,15 +2,17 @@
 // Shared page shell: <head> (SEO, social, structured data, fonts, theme FOUC guard), header, footer.
 // Props: lang ('en'|'es'|'it'), t (i18n dict), pagePath ('' | 'publications/' | …),
 // title (home: "Name — title"; inner pages: "title · Name"), description,
-// noindex (404: robots noindex, and no canonical / hreflang / og:url).
+// noindex (404: robots noindex, and no canonical / hreflang / og:url),
+// jsonLd (extra schema.org nodes of the page).
 import '../styles/main.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FontLinks from '../components/FontLinks.astro';
 import { loadProfile, loadExperience, loadEducation } from '../lib/data.js';
-import { prefixFor, localize } from '../lib/i18n.js';
+import { LANGS, prefixFor, localize } from '../lib/i18n.js';
+import { personId, websiteId } from '../lib/viewmodels.js';
 
-const { lang, t, pagePath = '', title = null, description = '', noindex = false } = Astro.props;
+const { lang, t, pagePath = '', title = null, description = '', noindex = false, jsonLd: pageJsonLd = [] } = Astro.props;
 const profile = loadProfile();
 const prefix = prefixFor(lang);
 const site = (path) => new URL(path, profile.site_url).toString();
@@ -36,11 +38,26 @@ const ogAlternates = Object.entries(OG_LOCALES).filter(([code]) => code !== lang
 const xUrl = (profile.social ?? []).find((s) => s.icon === 'x')?.url ?? '';
 const xHandle = xUrl.replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop();
 
-// Structured data, built from data/: WebSite everywhere, ProfilePage → Person on the homepage.
+// Structured data, built from data/: WebSite everywhere, ProfilePage → Person on the homepage,
+// BreadcrumbList on inner pages, plus whatever the page passes in jsonLd.
 const org = (name, url) => ({ '@type': 'Organization', name, ...(url ? { url } : {}) });
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: profile.name, url: profile.site_url, inLanguage: lang },
+  {
+    '@context': 'https://schema.org', '@type': 'WebSite', '@id': websiteId(), name: profile.name, url: profile.site_url,
+    inLanguage: LANGS.map(({ code }) => code), publisher: { '@id': personId() },
+  },
+  ...pageJsonLd,
 ];
+if (pagePath && !noindex) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t.nav_home, item: site(prefix) },
+      { '@type': 'ListItem', position: 2, name: t['nav_' + pagePath.replace('/', '')], item: canonical },
+    ],
+  });
+}
 if (isHome) {
   const current = loadExperience().filter((e) => !String(e.date_end ?? '').trim());
   const workFor = [];
@@ -56,6 +73,7 @@ if (isHome) {
   }
   const person = {
     '@type': 'Person',
+    '@id': personId(),
     name: profile.name,
     url: profile.site_url,
     image: site(profile.photo),
@@ -73,6 +91,7 @@ if (isHome) {
     url: canonical,
     name: pageTitle,
     inLanguage: lang,
+    isPartOf: { '@id': websiteId() },
     mainEntity: person,
   });
 }
@@ -120,6 +139,11 @@ const jsonLdText = JSON.stringify(jsonLd.length === 1 ? jsonLd[0] : jsonLd).repl
 
   <script type="application/ld+json" set:html={jsonLdText} />
 
+  <noscript>
+    <style is:inline>
+      .filter-bar, .thesis-page-size, #nav-toggle, #theme-toggle, .pub-filters { display: none !important; }
+    </style>
+  </noscript>
   <FontLinks />
 
   <slot name="head" />
@@ -127,6 +151,7 @@ const jsonLdText = JSON.stringify(jsonLd.length === 1 ? jsonLd[0] : jsonLd).repl
 <body data-new-tab={t.new_tab}>
   <a class="skip-link" href="#main">{t.skip_to_content}</a>
   <Header lang={lang} t={t} pagePath={pagePath} />
+  <noscript><nav class="container btn-row">{['publications','projects','teaching','experience'].map((path) => <a class="btn" href={prefix + path + '/'}>{t['nav_' + path]}</a>)}</nav></noscript>
   <slot />
   <Footer lang={lang} t={t} />
   <script>

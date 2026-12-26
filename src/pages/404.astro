@@ -30,7 +30,7 @@ const blocks = LANGS.map(({ code, prefix }) => {
   {blocks.map((b, i) => (
     <section class={`section${i % 2 ? ' section-alt' : ''}`} lang={b.code}>
       <div class="container">
-        <h2>{b.title}</h2>
+        {i > 0 && <h2>{b.title}</h2>}
         <p class="text-muted">{b.body}</p>
         <nav class="list-group" aria-label={b.title}>
           {b.links.map((l) => (

@@ -49,17 +49,13 @@
   date_end: 2026-06-06
   summary: >-
     Research stay with Francesca Lonetti at the Software Engineering & Dependable
-    Computing Research Lab (SEDC), ISTI-CNR. Investigating the use of Large Language Models
-    in the test configuration process for system-level testing.
+    Computing Research Lab (SEDC), ISTI-CNR. Researching how to use agents in the test configuration process in system-level testing.
   summary_es: >-
     Estancia de investigación con Francesca Lonetti en el laboratorio Software
     Engineering & Dependable Computing (SEDC), ISTI-CNR. Investigación sobre el uso de
-    Modelos de Lenguaje de Gran Escala en el proceso de configuración de pruebas para
-    testing a nivel de sistema.
+    agentes en la configuración de las pruebas para el testing a nivel de sistema.
   summary_it: >-
-    Soggiorno di ricerca con Francesca Lonetti presso il laboratorio di Software Engineering
-    & Dependable Computing (SEDC), ISTI-CNR. Ricerca sull'uso dei Large Language Models
-    nel processo di configurazione del test per il testing a livello di sistema.
+    Soggiorno di ricerca con Francesca Lonetti presso il Software Engineering & Dependable Computing Research Lab (SEDC) dell'ISTI-CNR. L'attività di ricerca riguarda l'impiego di agenti nel processo di configurazione dei test, nell'ambito del testing a livello di sistema.
 
 - position: "Assistant Professor"
   position_es: "Profesor Ayudante Doctor"
@@ -93,7 +89,7 @@
   summary_es: >-
     Estancia de investigación con Francesca Lonetti en el laboratorio Software
     Engineering & Dependable Computing (SEDC). Investigación sobre las implicaciones
-    futuras de los Modelos de Lenguaje de Gran Escala en las Pruebas de Software.
+    futuras de los grandes modelos de lenguaje en las Pruebas de Software.
   summary_it: >-
     Soggiorno di ricerca con Francesca Lonetti presso il laboratorio di Software Engineering
     & Dependable Computing (SEDC). Ricerca sulle implicazioni future dei Large Language
@@ -113,16 +109,12 @@
   date_end: 2024-08-31
   summary: >-
     Research stay with Antonia Bertolino in the Software Engineering & Dependable
-    Computing Research Lab. Researching the implications of Large Language Models in
-    System Testing.
+    Computing Research Lab. Exploratory research about the usage of the Large Language Models in System Testing.
   summary_es: >-
     Estancia de investigación con Antonia Bertolino en el laboratorio Software
-    Engineering & Dependable Computing. Investigación sobre las implicaciones de los
-    Modelos de Lenguaje de Gran Escala en las Pruebas de Sistema.
+    Engineering & Dependable Computing. Investigación exploratoria sobre el uso de los grandes modelos de lenguaje en las pruebas de sistema.
   summary_it: >-
-    Soggiorno di ricerca con Antonia Bertolino presso il laboratorio di Software Engineering
-    & Dependable Computing. Ricerca sulle implicazioni dei Large Language Models
-    nel System Testing.
+    Soggiorno di ricerca presso il laboratorio 'Software Engineering & Dependable Computing' con Antonia Bertolino. Ricerca esplorativa sull'impiego di modelli linguistici di grandi dimensioni (Large Language Models) nel collaudo di sistemi (System Testing).
 
 - position: "Visiting Researcher"
   position_es: "Investigador Visitante"
@@ -138,8 +130,7 @@
   date_end: 2023-08-24
   summary: >-
     Research stay with Antonia Bertolino in the Software Engineering & Dependable
-    Computing Research Lab. Researching and developing a Cloud Cost Model to select a
-    cost-efficient Cloud Infrastructure for End-to-End testing.
+    Computing Research Lab. Researching and developing a Cloud Cost Model to select a cost-efficient Cloud Infrastructure for End-to-End testing.
   summary_es: >-
     Estancia de investigación con Antonia Bertolino en el laboratorio Software
     Engineering & Dependable Computing. Investigando y desarrollando un Modelo de Coste en
@@ -248,7 +239,7 @@
   company_name: "Software Engineering Research Group (GIIS)"
   company_name_es: "Grupo de Investigación en Ingeniería del Software (GIIS)"
   company_name_it: "Gruppo di Ricerca in Ingegneria del Software (GIIS)"
-  company_url: "https://www.giis.uniovi.es/"
+  company_url: "https://giis.uniovi.es/"
   company_logo: "img/org/org-giis.svg"
   location: "Gijón, Asturias"
   date_start: 2018-11-08

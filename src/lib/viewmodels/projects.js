@@ -7,10 +7,15 @@ import { dateFmtFor } from './shared.js';
 
 const LOCALES = { en: 'en-GB', es: 'es-ES', it: 'it-IT' };
 
-// Intrinsic size from the PNG header (IHDR) so <img> gets width/height.
+// Intrinsic size so <img> gets width/height: the root <svg> attributes, or the PNG header (IHDR).
 function imageSize(rel) {
   try {
     const b = fs.readFileSync(path.join(process.cwd(), 'public', rel));
+    if (/\.svg$/i.test(rel)) {
+      const root = b.toString('utf8').match(/<svg\b[^>]*>/i)[0];
+      const attr = (name) => Math.round(Number(root.match(new RegExp(`\\s${name}="([\\d.]+)(?:px)?"`))[1]));
+      return { w: attr('width'), h: attr('height') };
+    }
     return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
   } catch { return { w: undefined, h: undefined }; }
 }
@@ -35,11 +40,9 @@ export function buildProjectViewModels(projects, lang, t) {
       partners:     localize(project, 'partners', lang)     || project.partners,
       researchers:  localize(project, 'researchers', lang)  || project.researchers,
       role:         localize(project, 'role', lang)         || project.role,
-      status_label: project.status === 'open' ? t.project_ongoing : t.project_completed,
       date_range: dateFmt.dateRange(project.date_start, project.date_end),
       has_amount: project.amount_eur != null,
       has_role: !isEmpty(localize(project, 'role', lang) || project.role),
-      year_start: String(new Date(project.date_start).getUTCFullYear()),
     };
     });
 }

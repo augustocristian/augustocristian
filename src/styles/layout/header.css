@@ -117,6 +117,7 @@
 
 /* ── Menu button (mobile) ────────────────────────────────── */
 .nav-toggle {
+  flex-shrink: 0;
   display: none;
   border: 0;
   border-radius: 50%;
@@ -366,4 +367,19 @@
   .lang-switcher::before { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .lang-switcher a[aria-current="true"] { forced-color-adjust: none; color: HighlightText; }
   .nav-toggle, .theme-toggle { border: var(--border-w) solid ButtonText; }
+}
+
+@media (max-width: 45em) {
+  .nav { container-type: inline-size; }
+  @container (max-width: 19rem) {
+    .nav-wordmark { display: none; }
+  }
+  .nav-links { max-height: calc(100dvh - var(--header-height) - 1rem); overflow-y: auto; }
+}
+
+/* 320px with 200% text: the rem-sized tools must still fit the bar */
+@media (max-width: 45em) {
+  .nav-logo-img { height: min(2.25rem, 11vw); }
+  .nav-toggle,
+  .theme-toggle { width: min(var(--touch), 15vw); height: min(var(--touch), 15vw); }
 }

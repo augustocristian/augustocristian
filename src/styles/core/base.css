@@ -137,15 +137,6 @@ h4 { font-size: var(--step-1); font-weight: 600; line-height: 1.25; letter-spaci
 
 p { text-wrap: pretty; }
 
-/* Legacy hook — eyebrows are retired; if one slips in it is a quiet label */
-.eyebrow {
-  display: block;
-  font-weight: 500;
-  font-size: var(--step--1);
-  color: var(--color-text-muted);
-  margin-bottom: 0.5rem;
-}
-
 .text-muted { color: var(--color-text-muted); }
 
 /* =========================================================

@@ -6,11 +6,12 @@ summary: "PID2019-105455GB-C32"
 status: closed
 date_start: 2020-06-01
 date_end: 2023-05-31
-image: "img/projects/aei-mciu.png"
+image: "img/projects/ministeriocienciainovuniv.svg"
+image_preview: "img/projects/ministeriocienciainovuniv.webp"
 funding_type: administration
-funding_body: "National Plan for R&D+i (PID2019-105455GB-C32)"
-funding_body_es: "Plan Nacional de I+D+i (PID2019-105455GB-C32)"
-funding_body_it: "Piano Nazionale per la R&S (PID2019-105455GB-C32)"
+funding_body: "Ministry of Science, Innovation and Universities · National Plan for R&D+i (PID2019-105455GB-C32)"
+funding_body_es: "Ministerio de Ciencia, Innovación y Universidades · Plan Nacional de I+D+i (PID2019-105455GB-C32)"
+funding_body_it: "Ministero della Scienza, dell'Innovazione e delle Università · Piano Nazionale per la R&S (PID2019-105455GB-C32)"
 amount_eur: 120516
 partners: "University of Oviedo"
 partners_es: "Universidad de Oviedo"

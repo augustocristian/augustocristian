@@ -9,17 +9,10 @@
     padding-block: 2rem 3.5rem;
   }
 
-  /* Portrait becomes a compact round avatar above the name */
-  .hero-photo-wrap {
-    order: -1;
-    justify-self: start;
-    width: 7.5rem;
-  }
-
-  .hero-photo {
-    aspect-ratio: 1;
-    border-radius: 50%;
-  }
+  .hero-photo-wrap { order: -1; }
+  .hero-content { overflow-wrap: anywhere; }
+  .hero-content h1 { font-size: clamp(2rem, 11vw, 3rem); }
+  .hero-content .btn { max-width: 100%; white-space: normal; }
 }
 
 /* Compact: sections and cards tighten (card-head + filter layouts live in research/) */
@@ -29,4 +22,28 @@
   }
 
   .card { padding: var(--space-4); }
+}
+
+/* Rem-based container queries also respond to text-only enlargement. */
+@media (max-width: 45em) {
+  main { container-type: inline-size; }
+  @container (max-width: 19.9rem) {
+    main .container { padding-inline: 5%; overflow-wrap: anywhere; }
+    .author-chip, .author-name, .pub-date { white-space: normal; }
+    .thesis-section .filter-search { min-width: 0; width: 100%; }
+    .pub-item, .pub-card, .pub-card-head, .pub-authors { min-width: 0; }
+    .tr-stats { grid-template-columns: 1fr; gap: var(--space-3); }
+    .tr-stat { border: 0; padding: 0; }
+    .filter-bar--sidebar { flex-wrap: wrap; }
+    .filter-bar--sidebar .filter-searchbar { flex-basis: 100%; }
+    .pub-layout .pub-filters { margin-inline: 0; padding-inline: 0; }
+    .pub-filters .filter-panel { padding: var(--space-2); }
+  }
+}
+
+/* Small text links get a taller hit area on touch (>=28px, accessibility > Mobility) */
+@media (pointer: coarse), (max-width: 45em) {
+  .timeline-org a, .cert-title a, .evidence a, .theme-projects a, .research-also a { position: relative; }
+  .timeline-org a::after, .cert-title a::after, .evidence a::after,
+  .theme-projects a::after, .research-also a::after { content: ''; position: absolute; inset: -0.45rem -0.1rem; }
 }

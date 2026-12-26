@@ -18,7 +18,7 @@ publications, projects, education/experience entries, etc.
     Then open http://localhost:4321.
 
 Alternatively, build the production site with `npm run build` and preview the result with
-`npm run preview`, or combine both with `scripts/deploy.ps1 -Serve`, which serves the built
+`npm run preview`, or combine both with `scripts/deploy.ps1`, which serves the built
 site at http://localhost:8080.
 
 # 3. Deployment

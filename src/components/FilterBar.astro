@@ -36,13 +36,14 @@ const {
   groups = [], target, total,
   variant = 'panel', heading = '', pageSize = 0, showCount = true,
   countPrefix = '', countSuffix = '', resetLabel,
-  searchable = false, searchField = '', searchPlaceholder = '',
+  searchable = false, searchField = '', searchPlaceholder = '', shortPlaceholder = '',
   collapseAfter = 0, showAllLabel = '', showLessLabel = '',
-  skipLabel = '', skipHref = '',
+  moreLabel = '', skipLabel = '', skipHref = '',
 } = Astro.props;
 // Sidebar variant: the whole facet stack is a <details> — open by default (JS-off
 // and desktop), collapsed on phones by initFilterDisclosure(). Panel stays a div.
 const sidebar = variant === 'sidebar';
+const FacetBox = moreLabel ? 'details' : 'div';
 const Body = sidebar ? 'details' : 'div';
 const skipTarget = skipHref || `${target}-results`;
 ---
@@ -55,7 +56,7 @@ const skipTarget = skipHref || `${target}-results`;
   {sidebar && searchable && (
     <div class="filter-searchbar">
       <svg class="filter-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
-      <input class="filter-search" type="search" data-search placeholder={searchPlaceholder} aria-label={searchPlaceholder} enterkeyhint="search" autocomplete="off" />
+      <input class="filter-search" type="search" data-search placeholder={shortPlaceholder || searchPlaceholder} aria-label={searchPlaceholder} enterkeyhint="search" autocomplete="off" />
     </div>
   )}
   <Body class={sidebar ? 'filter-disclosure' : 'filter-body'} open={sidebar ? true : undefined} data-filter-disclosure={sidebar ? '' : undefined}>
@@ -63,7 +64,15 @@ const skipTarget = skipHref || `${target}-results`;
     ? <summary class="filter-heading"><span>{heading}</span><span class="filter-active-count" data-active-count hidden></span></summary>
     : (heading && <p class="filter-heading">{heading}</p>)}
   <div class="filter-panel">
-  {groups.map((group) => (
+  {!sidebar && searchable && <input class="filter-search" type="search" data-search placeholder={searchPlaceholder} aria-label={searchPlaceholder} />}
+  {moreLabel && groups.filter(g => g.filter === 'kind').map(group => (
+    <div class="filter-buttons" role="group" aria-label={group.label}>
+      {group.options.map(o => <button type="button" class="filter-btn" aria-pressed="false" data-filter="kind" data-value={o.value}>{o.label}</button>)}
+    </div>
+  ))}
+  <FacetBox class={moreLabel ? 'extra-filters' : 'filter-facets'}>
+  {moreLabel && <summary>{moreLabel} <span class="filter-active-count" data-active-count hidden></span></summary>}
+  {groups.filter(g => !moreLabel || g.filter !== 'kind').map((group) => (
     <div class={`filter-group${group.display ? ` filter-group--${group.display}` : ''}`}
          data-collapse-after={collapseAfter && group.kind === 'author' && group.options.length > collapseAfter ? collapseAfter : undefined}>
       <span class="filter-label">{group.label}</span>
@@ -91,8 +100,8 @@ const skipTarget = skipHref || `${target}-results`;
       )}
     </div>
   ))}
+  </FacetBox>
   <div class="filter-footer">
-    {searchable && !sidebar && <input class="filter-search" type="text" data-search placeholder={searchPlaceholder} aria-label={searchPlaceholder} />}
     <div class="filter-meta">
       {showCount && <span class="filter-count" role="status">{countPrefix && `${countPrefix} `}<strong class="filter-count-n">{total}</strong>{countSuffix && ` ${countSuffix}`}</span>}
       <button type="button" class="filter-reset">{resetLabel}</button>

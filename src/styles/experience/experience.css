@@ -176,6 +176,23 @@
 }
 .timeline-subjects li { margin-bottom: 0.2rem; overflow-wrap: break-word; }
 
+/* Older posts fold under one disclosure inside the same timeline */
+.timeline-earlier > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch);
+  margin-bottom: var(--space-4);
+  padding-left: 2rem;
+  font-size: var(--text-subhead);
+  font-weight: 500;
+  color: var(--color-accent);
+  cursor: pointer;
+  list-style: none;
+}
+.timeline-earlier > summary::-webkit-details-marker { display: none; }
+.timeline-earlier > .timeline-item:last-child { padding-bottom: 0; }
+
 /* =========================================================
    Certifications — one grouped list, a row per credential family
    ========================================================= */
@@ -226,7 +243,7 @@
   align-items: center;
   min-height: 1.75rem;
   font-variant-numeric: tabular-nums;
-  color: var(--color-accent);
+  color: var(--color-accent-on-fill);
   text-decoration: none;
 }
 a.cert-code:hover { text-decoration: underline; }

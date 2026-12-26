@@ -1,4 +1,6 @@
 ---
+import TeachingItem from './TeachingItem.astro';
+
 // Teaching summary: three headline counts, the source line, then the degrees
 // and the subjects themselves. The hour-by-hour certificate stays in
 // data/teaching/courses.yaml.
@@ -14,10 +16,15 @@ const sourceLine = [
   source.scheduled_year ? t.teaching_record_scheduled.replace('{year}', source.scheduled_year) : '',
 ].filter(Boolean).join(' ');
 
-// Level capsules (Bachelor's / Master's) belong to the subjects: one per level the
-// subject was taught at. The degree rows already name their level.
-const levelLabel = { grado: t.teaching_level_degree, master: t.teaching_level_master };
-const yearsLabel = (n) => `${t.teaching_stat_years}: ${n}`;
+// Each list shows its most often taught entries; one <details> reveals the rest of both.
+const TOP = 3;
+const lists = [
+  { id: 'tr-degrees-h', heading: t.teaching_stat_degrees, caption: t.teaching_degrees_caption,
+    // Degree rows already name their level, so they carry no capsules.
+    items: record.degrees.map((d) => ({ ...d, levels: [] })) },
+  { id: 'tr-subjects-h', heading: t.teaching_stat_subjects, caption: t.teaching_subjects_caption,
+    items: record.subjects },
+];
 ---
 <section class="section teaching-record" id="docencia">
   <div class="container">
@@ -31,42 +38,27 @@ const yearsLabel = (n) => `${t.teaching_stat_years}: ${n}`;
     </dl>
     <p class="tr-source">{sourceLine}</p>
 
+    <a class="btn btn-secondary" href="#projects-h">{t.teaching_jump}</a>
+
     <div class="tr-lists">
-      <section class="tr-group" aria-labelledby="tr-degrees-h">
-        <h2 id="tr-degrees-h">{t.teaching_stat_degrees}</h2>
-        <p class="tr-caption">{t.teaching_degrees_caption}</p>
-        <ul class="tr-items">
-          {record.degrees.map((d) => (
-            <li>
-              {d.school && <img class="tr-item-logo" src={`/${d.school.logo}`} alt="" width="36" height="36" loading="lazy" decoding="async" />}
-              <span class="tr-item-text">
-                <span class="tr-item-name">{d.name}</span>
-                {d.school && <span class="tr-item-school">{t[`school_${d.school.id}`]}</span>}
-              </span>
-              <span class="tr-item-aside"><span class="tr-item-years">{yearsLabel(d.years)}</span></span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section class="tr-group" aria-labelledby="tr-subjects-h">
-        <h2 id="tr-subjects-h">{t.teaching_stat_subjects}</h2>
-        <p class="tr-caption">{t.teaching_subjects_caption}</p>
-        <ul class="tr-items">
-          {record.subjects.map((s) => (
-            <li>
-              {s.school && <img class="tr-item-logo" src={`/${s.school.logo}`} alt="" width="36" height="36" loading="lazy" decoding="async" />}
-              <span class="tr-item-text">
-                <span class="tr-item-name">{s.name}</span>
-                {s.school && <span class="tr-item-school">{t[`school_${s.school.id}`]}</span>}
-              </span>
-              <span class="tr-item-aside">
-                <span class="tr-item-tags">{s.levels.map((l) => <span class="tr-item-tag">{levelLabel[l]}</span>)}</span>
-                <span class="tr-item-years">{yearsLabel(s.years)}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {lists.map((list) => (
+        <section class="tr-group" aria-labelledby={list.id}>
+          <h2 id={list.id}>{list.heading}</h2>
+          <p class="tr-caption">{list.caption}</p>
+          <ul class="tr-items">
+            {list.items.map((item, i) => <TeachingItem item={item} t={t} extra={i >= TOP} />)}
+          </ul>
+        </section>
+      ))}
     </div>
+    {/* One control for both lists; CSS :has() reveals their extra rows, no JS */}
+    {lists.some((list) => list.items.length > TOP) && (
+      <details class="tr-more">
+        <summary>
+          <span class="tr-more-open">{t.teaching_show_more}</span>
+          <span class="tr-more-close">{t.filter_show_less}</span>
+        </summary>
+      </details>
+    )}
   </div>
 </section>

@@ -6,11 +6,12 @@ summary: "TIN2016-76956-C3-1-R"
 status: closed
 date_start: 2016-09-27
 date_end: 2020-12-31
-image: "img/projects/aei-mciu.png"
+image: "img/projects/ministeriocienciainov.svg"
+image_preview: "img/projects/ministeriocienciainov.webp"
 funding_type: administration
-funding_body: "National Plan for R&D+i (TIN2016-76956-C3-1-R)"
-funding_body_es: "Plan Nacional de I+D+I (TIN2016-76956-C3-1-R)"
-funding_body_it: "Piano Nazionale per la R&S (TIN2016-76956-C3-1-R)"
+funding_body: "Ministry of Science and Innovation · National Plan for R&D+i (TIN2016-76956-C3-1-R)"
+funding_body_es: "Ministerio de Ciencia e Innovación · Plan Nacional de I+D+i (TIN2016-76956-C3-1-R)"
+funding_body_it: "Ministero della Scienza e dell'Innovazione · Piano Nazionale per la R&S (TIN2016-76956-C3-1-R)"
 amount_eur: 144958
 partners: "University of Oviedo"
 partners_es: "Universidad de Oviedo"

@@ -28,7 +28,7 @@ npm run check        # data + build gates (run after a build; CI runs it too)
 
 Node 22 (`.nvmrc`).
 
-Or combine build + preview (Windows): `scripts/deploy.ps1 -Serve` — serves at http://localhost:8080
+Or combine build + preview (Windows): `scripts/deploy.ps1` — serves at http://localhost:8080 (next free port if taken; `-BuildOnly` skips the server)
 
 ---
 
@@ -65,6 +65,7 @@ src/
     viewmodels.js           # barrel re-exporting every view-model builder — pages import from here
     viewmodels/
       shared.js             # byDateDesc, date formatting, author-chip HTML
+      structured-data.js    # schema.org nodes shared by pages (site/person ids, publications CollectionPage)
       publications.js       # publication rows/overlay (title_lang/abstract_lang, venue, related, projects)
       home.js               # home page: Research band themes + evidence rows, selected/latest rows, nowrapE2E()
       experience.js         # education, work history (+ teaching chips from courses.yaml), awards, languages
@@ -119,7 +120,8 @@ src/
     main.js                 # entry; inits controllers
     controller.js  model.js  view.js
 public/                     # copied verbatim to dist/ — root-absolute URLs (/img/…, /fonts/…, /files/…)
-  img/                      # org/ (logos), projects/, coauthors/, icons/, og/og-card.png (share card), profile.jpg
+  img/                      # org/ (logos), projects/, coauthors/, icons/, og/og-card.png (share card),
+                            # profile.jpg + profile-{280,420,640}.webp
   fonts/                    # self-hosted Inter (latin + latin-ext woff2) and its OFL licence
   files/resume.pdf  favicon.ico  favicon-32.png  favicon-48.png  apple-touch-icon.png  robots.txt
 scripts/
@@ -134,8 +136,8 @@ dist/                       # GENERATED — gitignored, do not edit manually
 
 - **CSS**: `src/styles/main.css` is imported once in `BaseLayout.astro`; Vite resolves the whole `@import` chain into a single hashed stylesheet emitted as `_astro/site.<hash>.css` (`assetFileNames` in `astro.config.mjs`) — no `@import` waterfall.
 - **Zero JS by default**: only `src/scripts/main.js` (theme/nav/filters/detail sheet/scroll reveal, a few KB) ships on every page.
-- **Fonts**: **Inter is self-hosted** — `public/fonts/inter-latin.woff2` + `inter-latin-ext.woff2` (variable, wght 400–700, SIL OFL in `public/fonts/OFL.txt`), declared in `src/styles/core/fonts.css`. No request ever leaves the site (no Google Fonts). `components/FontLinks.astro` preloads only the latin file; latin-ext loads on demand through `unicode-range`. Inter is only the fallback: the font stacks put the system fonts (SF Pro on Apple) first.
-- **Images**: `public/img/` holds web-sized copies only — sources are downscaled to what the CSS actually renders (avatars 96 px, hero 640 px, project art at most 800 px wide, organisation logos ≤ 15 KB) and the untouched originals live in `.image-originals/` (gitignored). The share card is `img/og/og-card.png` (1200×630). Everything below the fold carries `loading="lazy" decoding="async"`; the hero photo is the LCP element, so it stays eager with `fetchpriority="high"`. Project logos are shared where the funder banner is the same (`img/projects/aei-mciu.png`).
+- **Fonts**: **Inter is self-hosted** — `public/fonts/inter-latin.woff2` + `inter-latin-ext.woff2` (variable, wght 400–700, SIL OFL in `public/fonts/OFL.txt`), declared in `src/styles/core/fonts.css`. No request ever leaves the site (no Google Fonts). `components/FontLinks.astro` preloads only the latin file, and `font-display: optional` means the font never swaps after first paint; latin-ext loads on demand through `unicode-range`. Inter is only the fallback: the font stacks put the system fonts (SF Pro on Apple) first. `'Inter Fallback'` (same file) is local Segoe UI with `size-adjust` and line-box overrides matched to Inter, so a page where Inter arrives too late looks the same size as one that uses it.
+- **Images**: `public/img/` holds web-sized copies only — sources are downscaled to what the CSS actually renders (avatars 96 px, hero 640 px, project art at most 800 px wide, organisation logos ≤ 15 KB) and the untouched originals live in `.image-originals/` (gitignored). The share card is `img/og/og-card.png` (1200×630). Everything below the fold carries `loading="lazy" decoding="async"`; the hero photo is the LCP element, so it stays eager with `fetchpriority="high"`. The hero `<picture>` picks `profile-280.webp` / `profile-420.webp` (up to 56.25em, 2x / 3x) or `profile-420.webp` / `profile-640.webp` (wider, 1x / 1.5x), with `profile.jpg` as fallback; regenerate all three when the photo changes. Project logos are shared where the funder banner is the same (`img/projects/ministeriocienciainov*.svg` + `.webp`).
 - **FOUC prevention**: an inline `<script is:inline>` first in `<head>` applies the stored theme before CSS parses. **Never remove `is:inline`** — Astro would bundle/defer it and the flash returns.
 - **Trailing slashes**: `trailingSlash: 'always'` + directory output format keep the exact URL scheme (`/publications/`, `/es/teaching/`, …).
 - **compressHTML: true** in `astro.config.mjs` keeps classic whitespace collapsing — Astro 7's `'jsx'` default would strip the space between adjacent inline elements (icon + label buttons). Do not remove.
@@ -145,10 +147,11 @@ dist/                       # GENERATED — gitignored, do not edit manually
 
 All of it lives in `BaseLayout.astro` and is derived from `data/` — nothing is hand-copied per page.
 
-- **Title/description**: home = `Name — <home_title>`, inner pages = `<page> · Name`; descriptions come from the `meta_desc_*` i18n keys (one per page and language, kept unique and 50–160 characters by `meta-lengths`).
+- **Title/description**: home = `Name — <home_title>`, inner pages = `<page_*_title> · Name` (the `page_*_title` i18n keys are descriptive and separate from the visible `page_*_heading` h1); descriptions come from the `meta_desc_*` i18n keys (one per page and language, kept unique and 50–160 characters by `meta-lengths`).
 - **Canonical + hreflang** (`en`, `es`, `it`, `x-default` → English) on every page except the 404, which is `noindex` and carries no canonical, hreflang or `og:url`.
 - **Open Graph / X**: `og:*` from the page title/description, `og:locale` + alternates, the 1200×630 share card with its alt text (`og_image_alt`), `twitter:card=summary_large_image`. `twitter:site` is derived from the X link in `profile.social` — there is no separate handle field.
 - **JSON-LD**: a `WebSite` node on every page; the home page adds `ProfilePage → Person` (`worksFor`/`affiliation` from the experience entries with no `date_end`, `memberOf` from `profile.organizations`, `alumniOf` from education, `sameAs` from `profile.social` minus `mailto:`, `knowsAbout` from `profile.interests`, `jobTitle` = i18n `profile_role`).
+- **Structured data beyond Home**: `WebSite` (`@id` `/#website`, publisher = `/#person`) on every page; `BreadcrumbList` on inner pages (not Home, not 404); the publications pages add a `CollectionPage` with one `ScholarlyArticle` per paper (DOI as `identifier`/`sameAs` only when the `.bib` has one). Nodes are built in `src/lib/viewmodels/structured-data.js` and passed to `BaseLayout` through its `jsonLd` prop.
 - **Favicons**: `favicon.svg` (the GIIS logo, viewBox cropped to the mark), `favicon.ico` (48), `favicon-32.png`, `favicon-48.png`, `apple-touch-icon.png` (180); `theme-color` per colour scheme.
 - **Sitemap**: `src/pages/sitemap.xml.js` lists the 5 pages × 3 languages with `<lastmod>` (build date) and `xhtml:link` hreflang alternates (+ `x-default`); the 404 is absent. `public/robots.txt` is copied as-is.
 - **404**: `src/pages/404.astro` → `dist/404.html` (GitHub Pages and Netlify serve it for unknown URLs): English shell, then one block per language linking to the five sections; the nav marks nothing as current there.
@@ -156,15 +159,16 @@ All of it lives in `BaseLayout.astro` and is derived from `data/` — nothing is
 
 ### Quality gates — `npm run check`
 
-`scripts/checks/run.mjs [outDir=dist]` runs five small Node checks (shared helpers in `_lib.mjs`) and exits 1 if any fails. **CI runs it after the build and before the Pages upload**, so a broken data file or missing translation blocks the deploy. Run it locally after `npm run build`; to check a build made somewhere else, pass its folder (`node scripts/checks/run.mjs path/to/out`).
+`scripts/checks/run.mjs [outDir=dist]` runs six small Node checks (shared helpers in `_lib.mjs`) and exits 1 if any fails. **CI runs it after the build and before the Pages upload**, so a broken data file or missing translation blocks the deploy. Run it locally after `npm run build`; to check a build made somewhere else, pass its folder (`node scripts/checks/run.mjs path/to/out`).
 
 | Check | What it enforces |
 |---|---|
 | `i18n-parity` | `data/i18n/{en,es,it}.yaml` have the same keys in the same order |
 | `courses-checksum` | every academic year in `courses.yaml` sums to its `official_total` |
 | `data-links` | no two publications share a `links.pdf`; no `http://` URL anywhere in `data/**.yaml` |
-| `banned-strings` | wording the copy review removed (and mojibake such as `Ã©`) must not return; "Internship" is only reported, pending an owner decision |
+| `banned-strings` | wording the copy review removed, "Internship" included (and mojibake such as `Ã©`), must not return |
 | `meta-lengths` | on the built pages: `<title>` ≤ 60 (EN is an error, ES/IT a warning), description 50–160 and unique, every JSON-LD block parses; skipped when the output folder does not exist |
+| `content-rendering` | on the built Experience pages the biography keeps one `<p>` per paragraph; the four ministry projects use the matching SVG `image` + WebP `image_preview`. It reads `dist/`, so build first |
 
 Node is pinned to **22** (`.nvmrc` for CI, `NODE_VERSION` in `netlify.toml`, `engines` in `package.json`).
 
@@ -195,22 +199,23 @@ Rules of thumb: borders are `var(--border-w) solid var(--color-border)`, shadows
 - `buttons.md › Style/Content` — filled/tinted/gray/plain pills, one prominent action per view, press states, ≥44px. `segmented-controls.md › Best practices/Content` — language switcher + filter toggles (equal segments, short noun labels, ≤5 segments). `toolbars.md` — compact translucent header, logo · nav · tools. `sheets.md`/`modality.md` — mobile menu as a dismissible sheet.
 - `typography.md › Conveying hierarchy`/`Supporting Dynamic Type` — weight+size hierarchy, rem-based fluid scale, 17px body. `color.md`, `dark-mode.md` — semantic tokens, both themes together, one accent. `accessibility.md › Vision` — 4.5:1 text, 3:1 non-text, no colour-only state (active = fill + weight).
 - `layout.md`/`lists-and-tables.md › Style` — adaptive-by-width layout, grouped lists with hairline rows. `materials.md`/`liquid-glass.md` — blur only on the navigation layer, solid under `prefers-reduced-transparency`/`prefers-contrast`. `motion.md` — brief, optional, reduced-motion gated. Skill `assets/apple-style.css` + `references/web-build.md` for tokens/steps; `frontend-design`/`design-taste-frontend` for the point of view (type does the work, no ornament).
-- **Projects & experience** (`collections.md`, `lists-and-tables.md › Style`, `disclosure-controls.md`, `images.md`): projects are a grid of large `<details>` cards (`.proj-card`) grouped Ongoing/Completed, newest first; the transparent-PNG logo sits directly on the card (no plate, on either theme; `image_adapt: true` lightens a dark wordmark on the dark theme), details open as an inset grouped list. No timeline rail/dots.
-- Experience = the classic vertical timeline (rail + dots, `TimelineItem.astro` / `styles/experience/experience.css`) for Education and Work, award cards and a languages list; org and degree logos sit directly on the page with no backing plate; the open-ended role shows a `Current` capsule.
+- **Projects & experience** (`collections.md`, `lists-and-tables.md › Style`, `disclosure-controls.md`, `images.md`): projects are a grid of large `<details>` cards (`.proj-card`) grouped Ongoing/Completed, newest first; the transparent logo (SVG or PNG) sits directly on the card (no plate, on either theme; `image_adapt: true` lightens a dark wordmark on the dark theme), details open as an inset grouped list. No timeline rail/dots.
+- Experience = the classic vertical timeline (rail + dots, `TimelineItem.astro` / `styles/experience/experience.css`) for Education and Work, the certifications list (`.cert-*`) and a languages list; org and degree logos sit directly on the page with no backing plate; the open-ended role shows a `Current` capsule.
 - Language names are localised via `name_es/name_it` in `data/languages.yaml`; the proficiency is the stored percentage printed as text next to a neutral bar.
-- Reveal: `revealTargets()` reveals section heads, `.card-link`/`.proj-item`/`.timeline-item`/`.award-card` cards (stagger first 6) and filtered-list containers.
+- Reveal: `revealTargets()` reveals section heads, `.card-link`/`.proj-item`/`.timeline-item` cards (stagger first 6) and filtered-list containers.
 - A11y pass: mobile filter panel closes on Esc (focus → pill) / outside tap, `aria-expanded` mirrored on the summary; author-name links get a 44px hit area on `(pointer: coarse)` via `::after`; pub dialog returns focus to the row's `.pub-open`. Contrast (`ct.mjs`, all pass): author name muted/surface 6.61 dark · 5.99 light; link accent/surface 5.64 · 5.57; initials accent/soft 4.83 · 4.82.
 - Dates/amounts use `tabular-nums`; all disclosure summaries are ≥44px with a 3px inset focus ring; hover lift on cards uses `translate` per the motion contract.
 - **Teaching** — `lists-and-tables.md › Style/Content`: the summary is a calm stat row (display numerals, tabular, footnote labels, hairline dividers — no tinted tiles) and a source line over two inset grouped lists (degrees, subjects); the level (Bachelor's/Master's) is a quiet gray capsule ≥13px on the subject rows. TFG/TFM = one grouped list, a row per project (year as plain numeral · student chip · headline title · degree capsule with logo · tinted pill buttons); hairlines come from `gap:1px` over a border-coloured container so filtering never leaves stray rules.
 - `search-fields.md`/`segmented-controls.md`: the shared FilterBar is restyled only under `.thesis-section` (borderless, search field first via `order:-1`, capsule facets below); FilterBar.astro itself is untouched.
 - Summary headings: one h2 per list (degrees, subjects) with a footnote caption (`teaching_*_caption` keys); no uppercase labels, no coloured borders.
 - **Publications** — `lists-and-tables.md › Style` (one grouped surface, hairline TOP-border rows; the list is pulled up 1px so the first *visible* row's border is clipped, because filters hide rows) · `search-fields.md` (inline search above the list it searches; `data-search` on each row) · `segmented-controls.md` (Type/Quartile = equal-width track, Year = capsules, Authors = inset rows with trailing round check; `aria-pressed` set in `view.js`) · `sheets.md`/`modality.md` (detail `<dialog>` = 28px sheet, bottom sheet ≤720px, 44px close, grouped rows for abstract/links/projects/related, scrim blur with solid fallback). Row title is a real `.pub-open` button (made in `initPubDetail`) stretched over the row, so rows are keyboard-reachable.
+- **Publication rows**: at every width (with scripting) they hide tags and the abstract disclosure; both are in the detail sheet. The page keeps the site-wide 1080px container (owner preference).
 - **Author chips**: the separating comma is rendered INSIDE the chip (`AuthorChip sep`) — an avatar is an atomic inline, so a comma outside it could wrap alone onto the next line.
 - **Home** (`home/home.css`, `components/home/`): hero with role list and reach row · Research band on `--color-bg-alt` (one lead theme, minor themes in two columns, evidence rows with the venue as plain text) · compact title-first publication rows (`.pub-row`, whole row = one link named by the title) · Contact band. `end-to-end` is wrapped in `.nw` (`nowrapE2E()`) so it never breaks at its hyphens.
 
 ### Skills used on this site
 
-Four skills live in the repo under `.claude/skills/` and shape every UI or copy change; five more design skills from the `design:` plugin were used for the reviews. When they disagree, the owner's rules win (blue accent, no logo plates, classic vertical timeline, Apple-HIG restraint), then HIG, then the taste skills.
+Four skills shape every UI or copy change (only `apple-design` and `frontend-design` are present under `.claude/skills/`, which is gitignored); five more design skills from the `design:` plugin were used for the reviews. When they disagree, the owner's rules win (blue accent, no logo plates, classic vertical timeline, Apple-HIG restraint), then HIG, then the taste skills.
 
 | Skill | What it governs here | Where it shows |
 |---|---|---|
@@ -224,21 +229,22 @@ Four skills live in the repo under `.claude/skills/` and shape every UI or copy 
 | `design:design-system` | Audit of tokens, breakpoints, repeated patterns and hardcoded values. | the design-system consolidation (wave B) |
 | `design:user-research` | Audiences and jobs-to-be-done, and a validation plan for the copy. | the content/IA review |
 
-Working notes live in `.claude/plans/` (gitignored, local): `improvement-plan.md`, `tasks.md` (ticked as work is verified) and four reviews, one per lens (`A11Y`, `ART`, `COPY`, `SYS`).
+Working notes live in `.claude/plans/` (gitignored, local), e.g. `review-2026-12-28.md` (findings, ticked tasks, and the open owner decisions in its section (c)).
 
 ---
 
-## Motion & view transitions
+## Motion
 
-Defined in `src/styles/core/animations.css` + `transitions.css`; scroll-reveal JS in `src/scripts/controller.js`.
+Defined in `src/styles/core/animations.css`; scroll-reveal JS in `src/scripts/controller.js`.
 
 - **Hover/reveal contract**: interactive hover lifts animate the `translate` property (cards: `translate: 0 -2px` + `--shadow-2`; buttons only change fill); entrance/reveal animations animate `transform`. The two compose on the compositor — never set `translate` in a reveal rule or it kills the hover lift. The mirror rule matters just as much: `.reveal--card.is-visible` lands in the SAME style change that starts the reveal, so `opacity`/`transform` must keep `--dur-3` **and** `var(--reveal-delay)` there — putting them on `--dur-1` cuts every card's entrance to 150 ms and drops the stagger, and the grid snaps in instead of floating in. Only `translate`/`box-shadow` belong on the short duration.
-- **Scroll reveal** (site-wide): IntersectionObserver-driven, **fires once** per element (`.reveal`/`.reveal--card` + `.is-visible`); cards in the same parent stagger by 0.08 s via `--reveal-delay`. Whether an element starts on screen is decided by the **observer's first callback**, never by measuring in JS: at `DOMContentLoaded` the webfonts have not swapped in yet (`FontLinks.astro` loads them async), so a `getBoundingClientRect()` check reads fallback-metric layout and puts elements on the wrong side of the fold — they get treated as already visible and never animate, worsening down long pages. Elements on screen at load are left untouched (no reveal classes at all, so `.card-link` keeps its own hover transition); the rest are hidden on that first callback and animated when scrolled to. Targets come from `revealTargets()` in `src/scripts/model.js`: section heads, standalone tag rows, `.card-link`/`.proj-item`/`.timeline-item`/`.award-card`, plus the **containers** of filtered lists (never the `[data-filter-item]` items themselves — `initFilters` toggles their `display`, which would strand reveal-hidden items).
-- **Hero & page-header entrance**: CSS-only staggered `rise-in` keyframes on `.hero-content` children + photo and on `.page-header` children (`animation … backwards`), no JS — safe above the fold.
+- **Scroll reveal** (site-wide): IntersectionObserver-driven, **fires once** per element (`.reveal`/`.reveal--card` + `.is-visible`); cards in the same parent stagger by 0.08 s via `--reveal-delay`. Whether an element starts on screen is decided by the **observer's first callback**, never by measuring in JS: at `DOMContentLoaded` the layout is not final (images, filters), so a `getBoundingClientRect()` check puts elements on the wrong side of the fold — they get treated as already visible and never animate, worsening down long pages. Elements on screen at load are left untouched (no reveal classes at all, so `.card-link` keeps its own hover transition); the rest are hidden on that first callback and animated when scrolled to. Targets come from `revealTargets()` in `src/scripts/model.js`: section heads, `.card-link`/`.proj-item`/`.timeline-item`, plus the **containers** of filtered lists (never the `[data-filter-item]` items themselves — `initFilters` toggles their `display`, which would strand reveal-hidden items).
+- **Print**: `animations.css` forces `.reveal`/`.reveal--card` visible under `@media print`, so rows never scrolled to still print.
+- **No entrance animation above the fold**: hero and page headers paint in their final position (owner preference: the old rise-in read as a title jump).
 - **Publication detail dialog**: opens/closes with a fade + rise via `@starting-style` + `transition-behavior: allow-discrete` (`publications.css`) — pure CSS progressive enhancement; unsupported browsers get the instant open/close.
 - **Header scroll state**: `initHeaderScroll()` (rAF-guarded) toggles `.site-header.is-scrolled` → hairline appears.
-- **Cross-document view transitions**: pure CSS `@view-transition { navigation: auto }` (200/250 ms crossfade) in `transitions.css`; the header has `view-transition-name: site-header` so the chrome stays stable. Progressive enhancement, zero JS — do **not** add Astro's `<ClientRouter/>`.
-- Everything is gated behind `prefers-reduced-motion: no-preference` (reveals, hero/page-header entrance, dialog animation, smooth scrolling, view transitions).
+- **No page transitions**: navigation is instant. A cross-document `@view-transition` crossfade was removed (owner report: letter spacing shifted on Windows when the snapshot gave way to live text) — do not add it or Astro's `<ClientRouter/>`.
+- Everything is gated behind `prefers-reduced-motion: no-preference` (reveals, dialog animation, smooth scrolling).
 
 ---
 
@@ -363,7 +369,7 @@ abstract: >-
 abstract_lang: es           # optional — same for the abstract
 tags:
   - Software Testing
-featured: false             # true → "Selected" row on the home page
+featured: false             # true → preferred highlight of its minor research theme on the home page
 links:
   pdf:     "https://..."    # a repository landing page (handle/DSpace record) is labelled "Repository", not "PDF"
   slides:  "https://..."
@@ -374,6 +380,8 @@ links:
 projects:
   - equavel               # reference to data/projects/<id>.yaml
 ```
+
+**`.bib` conventions**: one entry per file, `@article` or `@InProceedings` with a fixed field order (article: author, journal, title, year, volume, ISSN, pages, doi, url, publisher; InProceedings: author, booktitle, series, title, year, volume, ISSN, pages, doi, url, publisher, address, month). Fields without a verified value stay as `{}`; no abstracts or other fields (the abstract lives in the YAML). Keys are `FirstAuthorVenueYear` in ASCII, without accents; text is UTF-8, not LaTeX escapes. Never invent a DOI, page range or volume.
 
 **`title_lang`/`abstract_lang`**: paper titles and abstracts are not translated (no `title_es`/`abstract_es` in the data; `_es`/`_it` variants are still honoured if one is added), so on ES/IT pages the English text is marked `lang="en"` through the view-model fields `title_lang`/`abstract_lang` (the page language when a `_es`/`_it` variant exists, else `<field>_lang`, default `en`). Set `title_lang: es` on papers written in Spanish.
 
@@ -392,7 +400,8 @@ summary: "PID2026-123456XY"               # short code tag (grant code, etc.)
 status: open                              # "open" → Ongoing; any other → Completed
 date_start: 2026-01-01
 date_end:   2028-12-31
-image: "img/projects/<id>.png"            # transparent PNG, ≤ 800 px wide; the four ministry projects share img/projects/aei-mciu.png
+image: "img/projects/<id>.svg"            # SVG (root width/height = display size, viewBox cropped to the art) or transparent PNG ≤ 800 px wide; the four ministry projects share img/projects/ministeriocienciainov*.svg
+image_preview: "img/projects/<id>.webp"   # optional — lighter WebP served instead of `image` where supported
 image_adapt: true                         # optional — dark wordmark: lightened on the dark theme
 funding_type: administration              # administration | company
 funding_body: "Ministry of Science"       # + _es / _it
@@ -515,7 +524,7 @@ Built by `buildTeachingRecord()` (`src/lib/viewmodels/teaching.js`, exported fro
 
 1. a **stat row** with three counts (subjects, degrees, academic years — each counted once however many years/degrees it spans);
 2. a **source line**: certificate date, first–last academic year, and "scheduled" for a `programmed` last year;
-3. a **degree list** and a **subject list**, each row = school logo + translated name + school name + "years taught", ordered by how often it was taught. The **level capsules (Bachelor's / Master's) are on the SUBJECT rows** (one per level the subject was taught at); degree rows name their level in the degree itself.
+3. a **degree list** and a **subject list**, each row = school logo + translated name + school name + "years taught", ordered by how often it was taught. Only the first three rows of each list show; one shared `<details>` ("Show more") under both lists reveals the rest of each (`:has()`, no JS). Rows are `TeachingItem.astro`. The **level capsules (Bachelor's / Master's) are on the SUBJECT rows** (one per level the subject was taught at); degree rows name their level in the degree itself.
 
 There are no charts, filters or hour tables; the hours stay in `courses.yaml` as the source of truth. Styles: `styles/teaching/teaching.css` (`.tr-*`).
 
@@ -568,10 +577,10 @@ model.js       — reads DOM state; returns plain data objects
 view.js        — pure DOM mutations; never reads state
 ```
 
-- **`initTheme()`**: the toggle's label names the **action** ("Switch to light/dark theme", from `data-label-to-light`/`-to-dark` set by `Header.astro`, so no copy lives in the script). Picking the theme that equals the OS preference deletes the stored choice, so the site **returns to "follow system"** (and follows later OS changes).
-- **`announceNewTab()`**: appends a visually hidden "(opens in a new tab)" (text from `<body data-new-tab>`) to every `target="_blank"` link, including those cloned into the sheet.
+- **`initTheme()`**: the toggle's label names the **action** ("Switch to light/dark theme", from `data-label-to-light`/`-to-dark` set by `Header.astro`, so no copy lives in the script). Picking the theme that equals the OS preference deletes the stored choice, so the site **returns to "follow system"** (and follows later OS changes). It re-reads the stored theme on a Back/Forward restore (`pageshow`) and on the `storage` event from another tab, and still toggles when the browser blocks storage.
+- **`announceNewTab()`**: adds "(opens in a new tab)" (text from `<body data-new-tab>`) to every `target="_blank"` link, including those cloned into the sheet: to the `aria-label` when the link has one, else as visually hidden text. `mailto:` links open in the same tab.
 - **`initNav()`**: the mobile menu is a **sheet**: while open, `main`, `footer` and the skip link are `inert`, Tab is trapped inside the header, Esc or an outside tap closes it and focus returns to the toggle.
-- **`initFilters()`** is one generic engine for every `FilterBar.astro` on the page: each `[data-filter-root]` filters the `[data-filter-item]` children of its `data-target` list. An item matches a facet when its space-separated `data-<facet>` values intersect the active set (OR within a facet, AND across facets); the optional text input substring-matches `data-<searchField>`. With `data-page-size` set (publications page, `pageSize={10}`), matched items are paginated client-side: the pager renders into `[data-pager-for="<target>"]` with **First / Previous / numbered pages / Next / Last** (translated names from the pager's `data-label-*`, `aria-current="page"` on the active page) and the visible range into the `.filter-range`/`.filter-count-n` spans of `[data-count-for="<target>"]`. A **"skip to results"** link in each filter bar jumps to that results line.
+- **`initFilters()`** is one generic engine for every `FilterBar.astro` on the page: each `[data-filter-root]` filters the `[data-filter-item]` children of its `data-target` list. An item matches a facet when its space-separated `data-<facet>` values intersect the active set (OR within a facet, AND across facets); the optional text input substring-matches `data-<searchField>`. With `data-page-size` set (publications page, `pageSize={10}`; TFG/TFM list, 5, with a `[data-page-size-for]` select offering 5/10/20/All), matched items are paginated client-side: the pager renders into `[data-pager-for="<target>"]` with **First / Previous / numbered pages / Next / Last** (translated names from the pager's `data-label-*`, `aria-current="page"` on the active page) and the visible range into the `.filter-range`/`.filter-count-n` spans of `[data-count-for="<target>"]`. A **"skip to results"** link in each filter bar jumps to that results line (the publications page passes `skipHref="#publications-results"`). On the publications list only, the state is kept in the URL (`q`, one parameter per facet value, `page`) with `history.replaceState`, other parameters are preserved and the language links carry the same query; TFG/TFM student searches stay local.
 - **`initFilterDisclosure()`**: the filter `<details>` is collapsible on phones (open and fixed above 56.25em) and long facets (`data-collapse-after`) sit behind a "Show all" toggle; markup ships fully open so everything works with JS off. The mobile panel closes on Esc (focus → pill) / outside tap.
 - **`initPubDetail()`**: the detail `<dialog>` sheet. The row title becomes a real `.pub-open` button; the sheet is named by the paper's title (`aria-labelledby`); a `hashchange` listener opens/updates/closes it, so deep links, Back/Forward and the **Related rows** (plain `#id` links) all swap the content in place and **move focus to the new title**; closing by any route returns focus to the row's `.pub-open` and drops the paper hash.
 - **`initScrollReveal()`** runs site-wide (skipped under `prefers-reduced-motion: reduce`); reveal targets and the filtered-list container rule live in `revealTargets()` (`model.js`).

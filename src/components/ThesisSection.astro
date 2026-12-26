@@ -12,6 +12,7 @@ import { loadIcon } from '../lib/icons.js';
 const { sectionId, listId, heading, isAlt, result, emptyMessage = '', description = '', note = '', email = '', t } = Astro.props;
 const { items, filterYears, filterDegrees, filterKeywords, filterInstitutions } = result;
 const hasItems = items.length > 0;
+const PAGE_SIZES = [5, 10, 20].filter(n => n === 5 || n < items.length); // plus "All"; the first is the default
 const iconDoc = loadIcon('external-link');
 const iconRepo = loadIcon('code');
 
@@ -45,9 +46,21 @@ const filterGroups = [
     {note && <p class="thesis-note">{note} {email && <a href={`mailto:${email}`}>{email}</a>}</p>}
     {hasItems && (
       <Fragment>
-      <FilterBar groups={filterGroups} target={`#${listId}`} total={items.length}
+      <FilterBar moreLabel={t.more_filters} groups={filterGroups} target={`#${listId}`} total={items.length}
                  countSuffix={t.teaching_filter_projects} resetLabel={t.teaching_filter_reset}
-                 searchable searchField="search" searchPlaceholder={t.teaching_filter_student} />
+                 pageSize={PAGE_SIZES[0]} showCount={false} searchable searchField="search" searchPlaceholder={t.teaching_filter_student} />
+      <div class="thesis-toolbar">
+        <p class="thesis-results" data-count-for={`#${listId}`} role="status" data-one={t.thesis_one}>
+          <span class="filter-standard">{t.filter_showing} <strong class="filter-range">1–{items.length}</strong> {t.filter_of} <strong class="filter-count-n">{items.length}</strong> {t.teaching_filter_projects}</span><span class="filter-small"></span>
+        </p>
+        <label class="thesis-page-size">
+          {t.pager_per_page}
+          <select data-page-size-for={`#${listId}`}>
+            {PAGE_SIZES.map((n) => <option value={n}>{n}</option>)}
+            <option value="0">{t.pager_all}</option>
+          </select>
+        </label>
+      </div>
       <div class="thesis-list" id={listId}>
         {items.map((item) => (
           <article class="thesis-row" data-filter-item
@@ -60,10 +73,10 @@ const filterGroups = [
             <p class="thesis-year">{item.year}</p>
             <div class="thesis-body">
               <p class="thesis-student"><AuthorChip author={item.student_author} /></p>
-              <h3 class="card-title">{item.title}</h3>
+              <h3 class="card-title" tabindex="-1">{item.title}</h3>
               {(item.has_degree || item.has_cosupervisor) && (
                 <div class="thesis-meta">
-                  {item.has_degree && <span class="thesis-degree">{item.has_degree_logo && <img src={`/${item.degree_logo}`} alt="" class="thesis-degree-logo" loading="lazy" decoding="async" />}{item.degree}</span>}
+                  {item.has_degree && <span class="thesis-degree">{item.has_degree_logo && <img src={`/${item.degree_logo}`} alt="" class="thesis-degree-logo" width="24" height="24" loading="lazy" decoding="async" />}{item.degree}</span>}
                   {item.has_cosupervisor && <span class="thesis-cosupervisor"><span class="thesis-cosupervisor-label">{t.teaching_cosupervisor}</span> <AuthorChip author={item.cosupervisor} /></span>}
                 </div>
               )}
@@ -87,6 +100,9 @@ const filterGroups = [
         ))}
       </div>
       <p class="thesis-empty text-muted" data-empty-for={`#${listId}`} role="status" hidden>{t.filter_no_results}</p>
+      <nav class="pager" data-pager-for={`#${listId}`} aria-label={t.pager_aria}
+           data-label-next={t.pager_next} data-label-last={t.pager_last}
+           data-label-prev={t.pager_prev} data-label-first={t.pager_first} data-label-page={t.pager_page}></nav>
       </Fragment>
     )}
     {!hasItems && emptyMessage && <p class="empty-state text-muted">{emptyMessage}</p>}

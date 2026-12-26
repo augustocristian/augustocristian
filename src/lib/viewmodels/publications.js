@@ -1,6 +1,6 @@
 // Publication view models: cards, detail overlays.
 import { localize } from '../i18n.js';
-import { escapeHtml, isEmpty, truncate } from '../richtext.js';
+import { escapeHtml, isEmpty } from '../richtext.js';
 import { parseBibtex, bibField } from '../bibtex.js';
 import { loadIcon } from '../icons.js';
 import { readPublicationBib } from '../data.js';
@@ -19,7 +19,7 @@ const PUB_LINK_TYPES = {
 
 function makeLink(type, url, t) {
   const { label, icon } = PUB_LINK_TYPES[type];
-  return { url, label: label(t), icon_svg: loadIcon(icon) };
+  return { type, url, label: label(t), icon_svg: loadIcon(icon) };
 }
 
 // A repository landing page (handle / DSpace record) is not a PDF: label it so.
@@ -37,7 +37,7 @@ function buildPubLinks(pub, doi, t) {
   const links = [];
   const yamlLinks = pub.links || {};
   if (yamlLinks.pdf)     links.push(makeLink(isLandingPage(yamlLinks.pdf) ? 'repo' : 'pdf', yamlLinks.pdf, t));
-  if (doi)               links.push({ url: `https://doi.org/${doi}`, label: 'DOI', icon_svg: loadIcon('external-link') });
+  if (doi)               links.push({ type: 'doi', url: `https://doi.org/${doi}`, label: 'DOI', icon_svg: loadIcon('external-link') });
   if (yamlLinks.arxiv)   links.push(makeLink('arxiv',   yamlLinks.arxiv, t));
   if (yamlLinks.slides)  links.push(makeLink('slides',  yamlLinks.slides, t));
   if (yamlLinks.dataset) links.push(makeLink('dataset', yamlLinks.dataset, t));
@@ -63,7 +63,8 @@ export function buildPublicationViewModels(rawPubs, coauthors, projectsById, lan
 
   // First pass — base view models
   const base = rawPubs.map((pub) => {
-    const bib = parseBibtex(readPublicationBib(pub));
+    const bibText = readPublicationBib(pub);
+    const bib = parseBibtex(bibText);
     const bibTitle = bibField(bib, 'title');
     const bibVenue = bibField(bib, 'journal') ?? bibField(bib, 'booktitle');
     const abstract = localize(pub, 'abstract', lang);
@@ -86,6 +87,7 @@ export function buildPublicationViewModels(rawPubs, coauthors, projectsById, lan
 
     return {
       id: pub.id,
+      bibText,
       type: pub.type,
       year: String(new Date(pub.date).getUTCFullYear()),
       quartile,
@@ -95,13 +97,14 @@ export function buildPublicationViewModels(rawPubs, coauthors, projectsById, lan
       abstract_lang: fieldLang(pub, 'abstract', lang),
       venue: venueDisplay,
       venue_display: venueDisplay,
+      venue_name: venueName,
+      doi: bib.doi || '',
       date_iso: new Date(pub.date).toISOString().slice(0, 7),
       venue_short: venueShortDisplay,
       date: pub.date,
       date_formatted: dateFmt.monthYear(pub.date),
       authors: buildAuthors(coauthors, pub.authors),
       abstract: abstractNorm,
-      excerpt: truncate(abstractNorm, 180),
       has_tags: (pub.tags || []).length > 0,
       tags: pub.tags || [],
       projects_html: projectsHtml(pub.projects, projectsById, prefix, t),
@@ -147,10 +150,10 @@ export function buildPublicationViewModels(rawPubs, coauthors, projectsById, lan
         if (!proj) return null;
         return {
           id,
-          title: proj.title || id,
-          full_title: proj.full_title || '',
-          has_full_title: !isEmpty(proj.full_title || ''),
-          image: proj.image ? `/${proj.image}` : '',
+          title: localize(proj, 'title', lang) || id,
+          full_title: localize(proj, 'full_title', lang),
+          has_full_title: !isEmpty(localize(proj, 'full_title', lang)),
+          image: proj.image ? '/' + (proj.image_preview || proj.image) : '',
           has_image: !!proj.image,
           url: `${prefix}projects/#${id}`,
         };

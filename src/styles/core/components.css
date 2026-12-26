@@ -273,10 +273,6 @@ a.list-row:hover {
   white-space: nowrap;
 }
 
-.badge-status-closed {
-  color: var(--color-text-muted);
-}
-
 /* Publication classification badges */
 .pub-badges {
   display: flex;
@@ -309,6 +305,9 @@ a.list-row:hover {
 .pub-abstract-details summary::after,
 .thesis-abstract > summary::after,
 .timeline-details > summary::after,
+.tr-more > summary::after,
+.extra-filters > summary::after,
+.timeline-earlier > summary::after,
 .proj-toggle::after {
   content: '';
   flex: none;
@@ -325,6 +324,9 @@ a.list-row:hover {
 .pub-abstract-details[open] summary::after,
 .thesis-abstract[open] > summary::after,
 .timeline-details[open] > summary::after,
+.tr-more[open] > summary::after,
+.extra-filters[open] > summary::after,
+.timeline-earlier[open] > summary::after,
 .proj-card[open] .proj-toggle::after {
   rotate: -135deg;
   translate: 0 0.1rem;
@@ -335,6 +337,9 @@ a.list-row:hover {
   .pub-abstract-details summary::after,
   .thesis-abstract > summary::after,
   .timeline-details > summary::after,
+  .tr-more > summary::after,
+  .extra-filters > summary::after,
+  .timeline-earlier > summary::after,
   .proj-toggle::after { transition: none; }
 }
 

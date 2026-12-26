@@ -1,7 +1,7 @@
 name: "Cristian Augusto"
-tagline: "I research how to run end-to-end test suites with fewer resources: working out what each test needs, scheduling tests to share it and run in parallel, and estimating what a suite costs in the cloud."
-tagline_es: "Investigo cómo ejecutar suites de pruebas end-to-end con menos recursos: averiguar qué necesita cada prueba, planificarlas para que compartan esos recursos y se ejecuten en paralelo, y estimar cuánto cuesta una suite en la nube."
-tagline_it: "Studio come eseguire il testing end-to-end con meno risorse: capire di cosa ha bisogno ogni test, pianificare i test perché condividano le risorse e girino in parallelo, e stimare quanto costa una suite nel cloud."
+tagline: "I study how to optimize system tests in the cloud and on premises, and how agents based on large language models can help automate them."
+tagline_es: "Investigo cómo optimizar las pruebas de sistema en la nube y en infraestructura propia, y cómo los agentes basados en grandes modelos de lenguaje pueden ayudar a automatizarlas."
+tagline_it: "Studio come ottimizzare i test di sistema nel cloud e su infrastrutture locali e come gli agenti basati su grandi modelli linguistici possano contribuire ad automatizzarli."
 email: "augustocristian@uniovi.es"
 photo: "img/profile.jpg"
 cv: "files/resume.pdf"
@@ -48,40 +48,40 @@ research_themes:
     title: "Resource-aware orchestration of end-to-end tests"
     title_es: "Orquestación de pruebas end-to-end orientada a recursos"
     title_it: "Orchestrazione dei test end-to-end basata sulle risorse"
-    summary: "End-to-end tests deploy the whole system, so suites get slow and expensive. RETORCH and its successors characterise the resources each test uses, then schedule tests to share them, cut redeployments and estimate the cloud bill."
-    summary_es: "Las pruebas end-to-end despliegan todo el sistema, así que las suites se vuelven lentas y caras. RETORCH y sus sucesores caracterizan los recursos que usa cada prueba y después planifican las pruebas para compartirlos, reducir los redespliegues y estimar la factura de la nube."
-    summary_it: "I test end-to-end richiedono il deployment dell'intero sistema, quindi le suite diventano lente e costose. RETORCH e i suoi successori caratterizzano le risorse usate da ogni test, poi pianificano i test perché le condividano, riducano i ridispiegamenti e stimino il costo nel cloud."
+    summary: "RETORCH schedules end-to-end tests that can share resources to avoid unnecessary redeployments. RETORCH* estimates cloud execution costs to compare infrastructure options."
+    summary_es: "RETORCH organiza las pruebas end-to-end que pueden compartir recursos y evita despliegues innecesarios. RETORCH* estima el coste de ejecutarlas en la nube para comparar alternativas."
+    summary_it: "RETORCH organizza i test end-to-end che possono condividere risorse ed evita distribuzioni inutili. RETORCH* stima i costi di esecuzione nel cloud per confrontare le alternative."
     publications:
       - RETORCH
       - RETORCHx
       - { id: RETORCH-AST26, label: "Simphony", meta: "AST 2026" }
     projects: [testeamos, testbus, equavel]
   - lead: false
-    title: "Large language models in system testing"
-    title_es: "Grandes modelos de lenguaje en las pruebas de sistema"
-    title_it: "Modelli linguistici di grandi dimensioni nel testing di sistema"
-    summary: "How LLMs can support system test development, from an exploratory study to the research stays at ISTI-CNR in Pisa."
-    summary_es: "Cómo pueden los LLM apoyar el desarrollo de pruebas de sistema, desde un estudio exploratorio hasta las estancias de investigación en el ISTI-CNR de Pisa."
-    summary_it: "Come i LLM possono supportare lo sviluppo dei test di sistema, da uno studio esplorativo ai soggiorni di ricerca presso l'ISTI-CNR di Pisa."
+    title: "Agent-based System Testing"
+    title_es: "Pruebas de sistema con agentes"
+    title_it: "Test di sistemi basati su agenti"
+    summary: "How Agents can support or automate system test analysis, design, implementation, execution, or debugging."
+    summary_es: "Cómo los agentes pueden asistir el análisis, diseño, implementación, ejecución o depuración de las pruebas de sistema."
+    summary_it: "In che modo gli agenti possono supportare o automatizzare l'analisi, la progettazione, l'implementazione, l'esecuzione o il debug dei test di sistema."
     publications:
       - { id: LLMsExpStudy-ICTSS24, meta: "ICTSS 2024" }
     projects: []
   - lead: false
-    title: "Test-driven anonymisation and privacy-preserving data publishing"
-    title_es: "Anonimización guiada por pruebas y publicación de datos que preserva la privacidad"
-    title_it: "Anonimizzazione guidata dai test e pubblicazione di dati che tutela la privacy"
-    summary: "Anonymising data for AI applications while tests check that it is still fit for use, with a case study on health data."
-    summary_es: "Anonimizar datos para aplicaciones de IA mientras las pruebas comprueban que siguen siendo útiles, con un caso de estudio sobre datos de salud."
-    summary_it: "Anonimizzare i dati per applicazioni di IA mentre i test verificano che restino adatti all'uso, con un caso di studio su dati sanitari."
+    title: "Privacy-preserving data publishing: Test-driven anonymization"
+    title_es: "Publicación de datos preservando la privacidad: Anonimización guiada por pruebas"
+    title_it: "Pubblicazione di dati nel rispetto della privacy: anonimizzazione basata su test"
+    summary: "Anonymizing data for AI applications, while the test checks still have the behavioral patterns present in the original data. A case study on real health data."
+    summary_es: "Anonimizar datos para aplicaciones de IA mientras las pruebas comprueban que siguen teniendo los patrones de comportamiento presentes en los datos originales, con un caso de estudio sobre datos de salud."
+    summary_it: "Anonimizzazione dei dati per applicazioni di intelligenza artificiale, garantendo al contempo che i test di verifica mantengano i pattern comportamentali presenti nei dati originali. Un caso di studio basato su dati sanitari reali."
     publications:
       - { id: TDA-AITEST19, meta: "AITest 2019" }
       - { id: TDA-AITEST20, meta: "AITest 2020" }
     projects: []
 
 research_also:
-  text: "locating the causes of flaky tests in web applications"
-  text_es: "localizar las causas de las pruebas inestables (flaky) en aplicaciones web"
-  text_it: "individuare le cause dei test instabili (flaky) nelle applicazioni web"
+  text: "Locate the causes of flaky tests in web applications"
+  text_es: "Localizar las causas de las pruebas flaky en aplicaciones web"
+  text_it: "Individuare le cause dei flaky test nelle applicazioni web"
   publication: FlakyLoc
   label: "FlakyLoc"
 
@@ -99,7 +99,7 @@ social:
     url: "https://www.linkedin.com/in/augustocristian/"
   - icon: x
     label: "X (Twitter)"
-    url: "https://twitter.com/August0cristian"
+    url: "https://x.com/August0cristian"
   - icon: scholar
     label: "Google Scholar"
     url: "https://scholar.google.com/citations?user=oIJLk7MAAAAJ&hl=en&oi=ao"
@@ -114,19 +114,35 @@ social:
     url: "https://dblp.org/pid/241/2479.html"
 
 bio: |-
-  Cristian Augusto is an Assistant Professor in the Department of Computer Science at the University of Oviedo, Spain, and a member of the Software Engineering Research Group (GIIS). Since October 2026 he has also been a Research Associate at the SEDC Lab of ISTI-CNR in Pisa, Italy, where he made four research stays between 2023 and 2026.
+  I received my degree in Computer Science in Information Technology from the Polytechnic School of Engineering of Gijón in 2018. In 2019, I began my MSc. in Computer Engineering while doing research with the Software Engineering Research Group (GIIS) at the University of Oviedo.
 
-  His research is on end-to-end (E2E) testing: running E2E test suites with fewer resources through resource-aware test orchestration (RETORCH), estimating what they cost in the cloud (RETORCH*), and, more recently, using large language models to support system testing. He received his PhD from the University of Oviedo in 2025. He teaches software engineering subjects in bachelor's and master's degrees and has supervised or co-supervised 15 bachelor's and master's theses.
+  I completed my MSc. in 2020 with a project titled "Resource Optimization in System Testing", which earned me the José Riera Prize for Best Academic Record. In 2021, I received the Sistedes-Everis Prize for the Best Master's Thesis on Methodologies and Tools for Software Development. I finished my Ph.D. in June 2025 with an international mention and a Cum Laude final grade. My research focuses on Software Engineering and Testing, particularly resource optimization in end-to-end testing, cost-effective cloud orchestration and Agent-based E2E testing.
+
+  I actively collaborate with Italian research institutions, including the Gran Sasso Science Institute (L'Aquila), ISTI-CNR (Pisa), where I have been a Research Associate since October 2026, and ISTI-IASI (Rome).
+
+  I have taken part in several national research projects and led industrial collaborations with companies on computer vision and Blockchain-based document management. Currently, I am part of the Computer Science Department at the University of Oviedo as 'Profesor Ayudante Doctor LOSU', while contributing to the MERIS project within the GIIS group.
 
 bio_es: |-
-  Cristian Augusto es Profesor Ayudante Doctor en el Departamento de Informática de la Universidad de Oviedo y miembro del grupo de investigación GIIS. Desde octubre de 2026 es también investigador asociado en el laboratorio SEDC del ISTI-CNR (Pisa, Italia), donde realizó cuatro estancias de investigación entre 2023 y 2026.
+  Me gradué en Ingeniería Informática en Tecnologías de la Información por la Escuela Politécnica de Ingeniería de Gijón en 2018. En 2019 comencé el Máster en Ingeniería Informática, a la vez que investigaba en el Grupo de Investigación en Ingeniería del Software (GIIS) de la Universidad de Oviedo.
 
-  Su investigación se centra en las pruebas end-to-end (E2E): ejecutar suites de pruebas E2E con menos recursos mediante la orquestación de pruebas orientada a recursos (RETORCH), estimar su coste en la nube (RETORCH*) y, más recientemente, usar grandes modelos de lenguaje (LLM) para apoyar las pruebas de sistema. Se doctoró en la Universidad de Oviedo en 2025. Imparte asignaturas de ingeniería del software en grado y máster, y ha dirigido o codirigido 15 TFG y TFM.
+  Finalicé el máster en 2020 con un trabajo titulado 'Optimización de recursos en las pruebas de sistema', con el que obtuve el Premio José Riera al mejor expediente académico. En 2021 recibí el Premio Sistedes-Everis al mejor Trabajo Fin de Máster sobre metodologías y herramientas para el desarrollo de software. Culminé el doctorado en junio de 2025, con mención internacional y la calificación de cum laude.
+
+  Mi investigación se centra en la ingeniería y las pruebas del software, en particular en la optimización de recursos en las pruebas de sistema (E2E), la orquestación efectiva en términos de coste en el Cloud y las pruebas E2E basadas en agentes.
+
+  Mantengo una colaboración internacional continua con instituciones de investigación italianas, entre ellas el Gran Sasso Science Institute (L'Aquila), el ISTI-CNR (Pisa), donde soy investigador asociado desde octubre de 2026, y el ISTI-IASI (Roma).
+
+  He participado en varios proyectos de investigación nacionales y he liderado colaboraciones industriales con empresas en visión artificial y gestión documental basada en blockchain. Actualmente formo parte del Departamento de Informática de la Universidad de Oviedo como Profesor Ayudante Doctor LOSU y participo en el proyecto MERIS dentro del grupo GIIS.
 
 bio_it: |-
-  Cristian Augusto è Professore Assistente presso il Dipartimento di Informatica dell'Università di Oviedo (Spagna) e membro del gruppo di ricerca GIIS. Da ottobre 2026 è anche titolare di un'Associatura di Ricerca presso il laboratorio SEDC dell'ISTI-CNR di Pisa, dove ha svolto quattro soggiorni di ricerca tra il 2023 e il 2026.
+  Ho conseguito la laurea in Informatica presso la Scuola Politecnica di Ingegneria di Gijón nel 2018. Nel 2019 ho intrapreso il corso di laurea magistrale in Ingegneria Informatica, affiancando a questo percorso attività di ricerca presso il gruppo GIIS (Software Engineering Research Group) dell'Università di Oviedo.
 
-  La sua ricerca riguarda il testing end-to-end (E2E): eseguire suite di test E2E con meno risorse grazie all'orchestrazione dei test basata sulle risorse (RETORCH), stimarne i costi nel cloud (RETORCH*) e, più di recente, usare modelli linguistici di grandi dimensioni (LLM) a supporto del testing di sistema. Ha conseguito il dottorato all'Università di Oviedo nel 2025. Tiene insegnamenti di ingegneria del software in corsi di laurea e di laurea magistrale e ha seguito, come relatore o correlatore, 15 tesi di laurea e di laurea magistrale.
+  Ho completato la laurea magistrale nel 2020 con un progetto dal titolo "Ottimizzazione delle risorse nel collaudo di sistemi" (Resource Optimization in System Testing), ottenendo il premio "José Riera" per il miglior curriculum accademico. Nel 2021 ho ricevuto il premio "Sistedes-Everis" per la migliore tesi di laurea magistrale su metodologie e strumenti per lo sviluppo software. Ho concluso il dottorato di ricerca nel giugno 2025, ottenendo una menzione internazionale e la valutazione finale "cum laude".
+
+  La mia attività di ricerca è incentrata sull'ingegneria del software e sul collaudo (testing), con particolare attenzione all'ottimizzazione delle risorse nei test end-to-end, all'orchestrazione cloud economicamente efficiente e ai test end-to-end basati su agenti.
+
+  Mantengo attive collaborazioni internazionali con istituti di ricerca italiani, tra cui il Gran Sasso Science Institute (L'Aquila), l'ISTI-CNR (Pisa), dove dall'ottobre 2026 ricopro il ruolo di ricercatore associato (Research Associate), e l'ISTI-IASI (Roma).
+
+  Ho partecipato a diversi progetti di ricerca nazionali e ho coordinato collaborazioni industriali incentrate sulla visione artificiale (computer vision) e sulla gestione documentale basata su tecnologia blockchain. Attualmente faccio parte del Dipartimento di Informatica dell'Università di Oviedo in qualità di "Profesor Ayudante Doctor" (secondo la normativa LOSU) e contribuisco al progetto MERIS all'interno del gruppo GIIS.
 
 footer:
   copyright: "This work is licensed under CC BY-NC-ND 4.0"

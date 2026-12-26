@@ -1,5 +1,5 @@
 ---
-// Homepage: hero, Research band, Selected + Latest publications, Contact band.
+// Homepage: hero, Research band, Latest publications, Contact band.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/home/Hero.astro';
 import ResearchBand from '../../components/home/ResearchBand.astro';
@@ -24,20 +24,12 @@ const home = buildHomeViewModel({ profile, publications, projects, lang, prefix,
 <main id="main">
   <Hero lang={lang} t={t} prefix={prefix} />
   <ResearchBand t={t} home={home} prefix={prefix} />
-  <section class="section" aria-labelledby="selected-title">
+  <section class="section" aria-labelledby="latest-title">
     <div class="container">
       <div class="section-head section-head--row">
-        <h2 id="selected-title">{t.featured_heading}</h2>
+        <h2 id="latest-title">{t.latest_heading}</h2>
         <a class="btn btn-outline btn-sm" href={`${prefix}publications/`}>{t.btn_all_publications.replace('{n}', home.total)}</a>
       </div>
-      <div class="list-group pub-rows">
-        {home.featured.map((pub) => <PubRow pub={pub} />)}
-      </div>
-    </div>
-  </section>
-  <section class="section section-continued" aria-labelledby="latest-title">
-    <div class="container">
-      <div class="section-head"><h2 id="latest-title">{t.latest_heading}</h2></div>
       <div class="list-group pub-rows">
         {home.latest.map((pub) => <PubRow pub={pub} />)}
       </div>

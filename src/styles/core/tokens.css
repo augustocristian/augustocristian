@@ -65,6 +65,7 @@
   /* Accent */
   --color-accent:         light-dark(#0066CC, #2997FF);
   --color-accent-fill:    #0071E3;
+  --color-accent-on-fill: light-dark(#005BB5, #4DA8FF);   /* accent text on a gray capsule, >=4.5:1 */
   --color-on-accent:      #FFFFFF;
   --color-accent-soft:    light-dark(#E5F0FC, #0E2A47);
   --color-ring:           light-dark(#0071E3, #2997FF);
@@ -128,17 +129,14 @@
   --dur-1: 150ms;
   --dur-2: 250ms;
   --dur-3: 400ms;
-  --stagger: 60ms;          /* hero / page-header entrance step */
-  --vt-out: 200ms;          /* cross-document view transition */
-  --vt-in: 250ms;
 
   /* Z-index */
   --z-header: 50;
   --z-skip:   100;
 
   /* Fonts — system stack first (SF on Apple devices), Inter as loaded fallback */
-  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-body:    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Inter Fallback', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-body:    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Inter Fallback', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono:    ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
   /* Layout */
