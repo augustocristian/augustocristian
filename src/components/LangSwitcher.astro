@@ -15,7 +15,8 @@ const index = Math.max(0, links.findIndex((l) => l.active));
     <a href={l.url} lang={l.lang} hreflang={l.lang}
        aria-label={variant === 'menu' ? l.name : `${l.code}, ${l.name}`} title={l.name}
        aria-current={l.active ? 'true' : undefined}>
-      <span aria-hidden="true">{variant === 'menu' ? l.name : l.code}</span>
+      {variant === 'menu' && <span class="lang-name" aria-hidden="true">{l.name}</span>}
+      <span class="lang-code" aria-hidden="true">{l.code}</span>
     </a>
   ))}
 </nav>

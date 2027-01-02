@@ -4,6 +4,9 @@
    (materials.md); blur ONLY here, never behind body text.
    ========================================================= */
 .site-header {
+  /* Measure the usable bar even when enlarged text outgrows the site width. */
+  padding-inline: max(0px, (100% - var(--container-width)) / 2);
+  container: header / inline-size;
   position: sticky;
   top: 0;
   z-index: var(--z-header);
@@ -68,9 +71,9 @@
   white-space: nowrap;
 }
 
-@media (max-width: 30em) { .nav-wordmark { font-size: var(--text-subhead); } }
+@container header (max-width: 30rem) { .nav-wordmark { font-size: var(--text-subhead); } }
 /* Between the phone sheet and a wide bar the nav needs the room: mark only. */
-@media (min-width: 45.0625em) and (max-width: 73em) { .nav-wordmark { display: none; } }
+@container header (50rem <= width < 67.5rem) { .nav-wordmark { display: none; } }
 
 .nav-main { margin: 0 auto; }
 
@@ -157,7 +160,7 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, var(--seg-w));
-  padding: var(--seg-pad);
+  padding-inline: var(--seg-pad);
   height: var(--touch);
   box-sizing: border-box;
   background: var(--color-fill);
@@ -213,11 +216,15 @@
 /* In-menu copy: hidden on desktop, shown (full width, full names) in the sheet */
 .nav-links .nav-lang-item { display: none; }
 .lang-switcher--menu {
-  --seg-w: auto;
-  grid-template-columns: repeat(3, 1fr);
+  container-type: inline-size;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
 }
-.lang-switcher--menu a { font-size: var(--text-callout); }
+.lang-switcher--menu .lang-code { display: none; }
+@container (width < 15rem) {
+  .lang-switcher--menu .lang-name { display: none; }
+  .lang-switcher--menu .lang-code { display: inline; }
+}
 
 /* ── Theme toggle ───────────────────────────────────────── */
 .theme-toggle {
@@ -268,19 +275,24 @@
   opacity: 0.7;
 }
 
-/* Tablet widths: tighten so logo + 6 links + switcher + theme fit at 768px */
-@media (max-width: 56.25em) and (min-width: 45.0625em) {
+/* Allow for the longest translation and full-size language targets. */
+@container header (50rem <= width < 59rem) {
   .nav { gap: 0.25rem; }
   .nav-links a { padding: 0 0.6rem; font-size: var(--step--1); }
-  .lang-switcher--bar { --seg-w: 2.25rem; }
 }
 
 /* ── Phones: the menu is a SHEET (sheets.md) ──────────────
    Opaque rounded panel under the bar + a dimming scrim; rows are 52px
    with hairlines; the language control sits at the bottom, full width. */
-@media (max-width: 45em) {
-  .nav { gap: 0.5rem; }
+@container header (width < 50rem) {
+  .nav { gap: 0.5rem; container-type: inline-size; }
   .nav-logo { margin-right: auto; }
+  .nav-logo-img { height: min(2.25rem, 11vw); }
+  .nav-toggle,
+  .theme-toggle { width: min(var(--touch), 15vw); height: min(var(--touch), 15vw); }
+  @container (max-width: 19rem) {
+    .nav-wordmark { display: none; }
+  }
   .nav-main { margin: 0; }
   .nav-toggle { display: flex; }
   .nav-tools > .lang-switcher--bar { display: none; }
@@ -291,6 +303,9 @@
     top: calc(100% + 0.5rem);
     left: 0.5rem;
     right: 0.5rem;
+    max-height: calc(100dvh - var(--header-height) - 1rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
@@ -307,6 +322,8 @@
   .nav-links li + li:not(.nav-lang-item) { border-top: var(--border-w) solid var(--color-border); }
 
   .nav-links a {
+    width: 100%;
+    overflow-wrap: anywhere;
     min-height: 3.25rem;
     padding: 0 1rem;
     font-size: var(--step-1);
@@ -314,7 +331,10 @@
     border-radius: var(--radius-md);
   }
 
-  .nav-links a { width: 100%; }
+  @container (width < 15rem) {
+    .nav-links a { padding-inline: var(--space-1); font-size: var(--text-subhead); }
+  }
+
   .nav-links .lang-switcher a { min-height: 0; padding: 0; width: auto; border-radius: inherit; font-size: var(--text-callout); }
   .nav-links .lang-switcher a[aria-current="true"] { background: none; color: var(--color-text); }
 
@@ -367,19 +387,4 @@
   .lang-switcher::before { forced-color-adjust: none; background: Highlight; box-shadow: none; }
   .lang-switcher a[aria-current="true"] { forced-color-adjust: none; color: HighlightText; }
   .nav-toggle, .theme-toggle { border: var(--border-w) solid ButtonText; }
-}
-
-@media (max-width: 45em) {
-  .nav { container-type: inline-size; }
-  @container (max-width: 19rem) {
-    .nav-wordmark { display: none; }
-  }
-  .nav-links { max-height: calc(100dvh - var(--header-height) - 1rem); overflow-y: auto; }
-}
-
-/* 320px with 200% text: the rem-sized tools must still fit the bar */
-@media (max-width: 45em) {
-  .nav-logo-img { height: min(2.25rem, 11vw); }
-  .nav-toggle,
-  .theme-toggle { width: min(var(--touch), 15vw); height: min(var(--touch), 15vw); }
 }

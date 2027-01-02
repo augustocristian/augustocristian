@@ -4,7 +4,7 @@
    everything the sidebar changes about them is declared here, once.
    Inset grouped sidebar (search-fields.md: inline field above the list it
    searches; segmented-controls.md: equal segments, short noun labels).
-   Phones/tablets (≤ 56.25em): search + a "Filters" pill stay pinned and the
+   Narrow layouts: search + a "Filters" pill stay pinned and the
    facets open as a sheet-like panel under them (sheets.md › a clear way out).
    ========================================================= */
 .filter-bar--sidebar {
@@ -246,13 +246,13 @@
   line-height: 1.25;
   letter-spacing: -0.014em;
 }
-@media (min-width: 56.3125em) {
+@container publications (width > 53.25rem) {
   .filter-disclosure > summary { display: none; }
   .filters-heading-static { display: block; }
 }
 
 /* ── Medium and compact: pinned search + Filters pill, facets as a panel ── */
-@media (max-width: 56.25em) {
+@container publications (max-width: 53.25rem) {
   .filter-bar--sidebar { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: var(--space-2); }
   .filter-searchbar { flex: 1 1 0; }
   .filter-bar--sidebar .filter-disclosure { flex: none; gap: 0; }

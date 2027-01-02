@@ -85,6 +85,7 @@
 
 @media (max-width: 45em) {
   .footer-inner { flex-direction: column; }
+  .footer-about { flex: none; max-width: 100%; }
   .footer-inner > .social-row { justify-content: flex-start; max-width: none; }
 }
 

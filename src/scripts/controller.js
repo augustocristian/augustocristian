@@ -107,11 +107,12 @@ export function initNav() {
     setBehind(false);
   }
 
-  matchMedia('(max-width: 45em)').addEventListener('change', () => {
-    if (!links.classList.contains('is-open')) return;
+  // Follow the CSS container query, including text-only resizing.
+  new ResizeObserver(() => {
+    if (toggle.offsetWidth || !links.classList.contains('is-open')) return;
     close();
     if (!document.activeElement?.getClientRects().length) links.querySelector('a')?.focus();
-  });
+  }).observe(toggle);
 
   // Keep Tab inside the header (the sheet) while it is open.
   header?.addEventListener('keydown', (e) => {
@@ -131,7 +132,9 @@ export function initNav() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && links.classList.contains('is-open')) { close(); toggle.focus(); }
   });
-  document.addEventListener('click', (e) => {
+  // The scrim belongs to the header. WebKit needs a click listener on
+  // that element to dispatch a tap on its non-interactive background.
+  header?.addEventListener('click', (e) => {
     if (links.classList.contains('is-open') && !links.contains(e.target) && !toggle.contains(e.target)) close();
   });
 }
@@ -381,26 +384,10 @@ export function initFilters() {
 
 // ── Filter sidebar: collapsible on phones, capped long facets ────────────────
 // Markup ships fully open/uncapped so everything works with JS off. Here we
-// collapse the <details> below 56.25em (kept open and non-collapsible above) and
+// collapse the <details> when its summary is visible (always open otherwise) and
 // cap facets that carry data-collapse-after behind a "Show all" toggle.
 export function initFilterDisclosure() {
-  // Mirrors the CSS breakpoint of the sidebar disclosure (research/publications.css, 56.25em).
-  const mq = globalThis.matchMedia('(max-width: 56.25em)');
   const panels = document.querySelectorAll('details[data-filter-disclosure]');
-  const sync = () => panels.forEach((d) => { d.open = !mq.matches; });
-  sync();
-  mq.addEventListener('change', sync);
-  // Desktop: the panel is always open and a static heading replaces the summary,
-  // so the summary leaves the tab order and the accessibility tree there.
-  const syncSummary = () => panels.forEach((d) => {
-    const s = d.querySelector(':scope > summary');
-    if (!s) return;
-    s.tabIndex = mq.matches ? 0 : -1;
-    if (mq.matches) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
-  });
-  syncSummary();
-  mq.addEventListener('change', syncSummary);
-  panels.forEach((d) => d.addEventListener('toggle', () => { if (!mq.matches && !d.open) d.open = true; }));
 
   // Sheet-like panel on phones: mirror the state on the summary for AT, and let
   // Escape / a tap outside dismiss it (Escape hands focus back to the pill).
@@ -408,20 +395,33 @@ export function initFilterDisclosure() {
   panels.forEach((d) => {
     const pill = d.querySelector(':scope > summary');
     if (!pill) return;
+    // Let CSS decide when the sidebar fits. A changing filter count also
+    // resizes the pill, so reset the disclosure only when its mode changes.
+    let compact;
     const mirror = () => pill.setAttribute('aria-expanded', String(d.open));
-    mirror();
-    d.addEventListener('toggle', mirror);
-    mq.addEventListener('change', mirror);
+    const sync = () => {
+      const visible = pill.offsetWidth > 0;
+      if (visible === compact) return;
+      compact = visible;
+      d.open = !compact;
+      mirror();
+    };
+    sync();
+    new ResizeObserver(sync).observe(pill);
+    d.addEventListener('toggle', () => {
+      if (!compact && !d.open) d.open = true;
+      mirror();
+    });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || !mq.matches || !d.open) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || !compact || !d.open) return;
       // An open detail <dialog> owns Escape; never double-handle it.
       if (document.querySelector('dialog[open]')) return;
       d.open = false;
       pill.focus();
     });
     document.addEventListener('pointerdown', (e) => {
-      if (!mq.matches || !d.open || d.contains(e.target)) return;
+      if (!compact || !d.open || d.contains(e.target)) return;
       d.open = false;
     });
   });

@@ -56,7 +56,7 @@
   margin-top: var(--space-1);
 }
 .pub-meta .pub-badges { justify-content: flex-start; gap: 0.375rem; }
-@media (min-width: 45.0625em) {
+@container publications (width > 42rem) {
   .pub-card .pub-meta {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -73,6 +73,8 @@
 /* =========================================================
    Page layout
    ========================================================= */
+.container:has(> .pub-layout) { container: publications / inline-size; }
+
 .pub-layout {
   display: grid;
   grid-template-columns: 17.5rem minmax(0, 1fr);
@@ -92,7 +94,7 @@
 }
 
 /* Medium and compact: one column; the search + Filters pill stay pinned under the header */
-@media (max-width: 56.25em) {
+@container publications (max-width: 53.25rem) {
   .pub-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .pub-layout .pub-filters {
     position: sticky;
@@ -104,15 +106,16 @@
     padding: var(--space-2) var(--space-4);
     background: var(--color-bg);
   }
-  /* Anchors and focus must clear the header AND the pinned bar (A11Y-10) */
-  html:has(.pub-layout) { scroll-padding-top: calc(var(--header-height) + 4.75rem + var(--space-3)); }
+  /* Add to the document's header offset when the filter bar is pinned. */
+  @media (height > 40em) {
+    .pub-results :is([id], :focus) { scroll-margin-top: 4.75rem; }
+  }
 }
 
 /* Short windows (landscape phones, 400 % zoom): sticky chrome would cover most of
    the page, so it scrolls away instead (WCAG 1.4.10 Reflow, A11Y-09) */
 @media (max-height: 40em) {
   .pub-layout .pub-filters { position: static; }
-  html:has(.pub-layout) { scroll-padding-top: calc(var(--header-height) + var(--space-3)); }
 }
 
 /* The filter sidebar (.filter-bar--sidebar, search, facets, phone panel) lives in research/filter-sidebar.css */
@@ -397,9 +400,11 @@
   }
 }
 
-@media (max-width: 45em) {
+@container publications (max-width: 42rem) {
   .pub-item { padding: var(--space-4) var(--space-4) var(--space-5); }
   .pub-list-surface { border-radius: var(--radius-lg); }
+}
+@media (max-width: 45em) {
   .pub-overlay {
     width: 100%;
     max-height: 92dvh;

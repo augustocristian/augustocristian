@@ -2,6 +2,8 @@
    Hero — big name, one-line role, short statement, two actions,
    portrait. Content-first: type does the work, no ornament.
    ========================================================= */
+.hero-wrap { container: intro / inline-size; }
+
 .hero {
   position: relative;
   padding-block: clamp(3rem, 9vw, 7rem) clamp(3.5rem, 9vw, 7rem);
@@ -97,7 +99,7 @@
   background: var(--color-surface);
 }
 
-@media (max-width: 56.25em) {
+@container intro (max-width: 53.25rem) {
   .hero .hero-photo-wrap { width: min(7rem, 42%); justify-self: start; }
   .hero .hero-photo { aspect-ratio: 4 / 5; border-radius: var(--radius-xl); }
 }

@@ -3,6 +3,7 @@
 .nw { white-space: nowrap; }   /* "end-to-end" never breaks at its hyphens */
 
 /* ── Research band: unequal themes, no cards ── */
+.research-band .container { container-type: inline-size; }
 .research-band .container > * { min-width: 0; }
 
 .theme-lead {
@@ -92,14 +93,18 @@
 
 .research-also a { color: var(--color-text); }
 
-@media (max-width: 45em) {
+@container (max-width: 42rem) {
   .theme-lead, .themes-minor { grid-template-columns: 1fr; }
   .theme-lead { gap: 1rem; padding-bottom: var(--space-6); }
   .themes-minor .theme + .theme { border-top: var(--border-w) solid var(--color-border); margin-top: var(--space-6); }
 }
 
+@container (max-width: 19rem) {
+  .evidence li { flex-wrap: wrap; row-gap: var(--space-1); }
+}
+
 /* ── Compact, title-first publication rows (one grouped list) ── */
-.pub-rows { display: grid; }
+.pub-rows { display: grid; container-type: inline-size; }
 
 .pub-row {
   display: grid;
@@ -138,7 +143,7 @@
   justify-content: flex-start;
 }
 
-@media (max-width: 45em) {
+@container (max-width: 42rem) {
   .pub-row { grid-template-columns: 1fr; padding: var(--space-4); }
   .pub-row .pub-row-caps { grid-column: 1; grid-row: auto; }
 }

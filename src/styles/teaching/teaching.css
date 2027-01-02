@@ -165,11 +165,13 @@
 .tr-more:not([open]) .tr-more-close,
 .tr-more[open] .tr-more-open { display: none; }
 
-@media (max-width: 56.25em) {
+.teaching-record .container, .thesis-list { container-type: inline-size; }
+
+@container (max-width: 53.25rem) {
   .tr-lists { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 30em) {
+@container (max-width: 27rem) {
   .tr-stat { padding-inline: 0.375rem; }
   .tr-stat:last-child { padding-right: 0; }
   .tr-items li { flex-wrap: wrap; row-gap: var(--space-2); }
@@ -364,6 +366,7 @@
 .thesis-degree {
   display: inline-flex;
   align-items: center;
+  line-height: 1.4;
   gap: 0.45rem;
   max-width: 100%;
   padding-left: 0.3rem;                 /* neutral capsule (components.css) with the school mark */
@@ -425,7 +428,7 @@
   align-self: center;
 }
 
-@media (max-width: 45em) {
+@container (max-width: 42rem) {
   .thesis-row {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);

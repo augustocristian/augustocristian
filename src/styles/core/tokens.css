@@ -36,16 +36,16 @@
               --text-footnote 13 · --text-caption 12 · --text-caption-2 11
               (floor: nothing is smaller) · --text-stat (teaching numerals)
 
-   BREAKPOINTS — three size classes, always in em so they follow the
-   user's text size (src/scripts/controller.js uses the same 56.25em):
-     compact   ≤ 45em     (720px)   phone sheet menu, one column
+   BREAKPOINTS — three size classes, in em for viewports and rem for
+   container queries (subtract the container's two 1.5rem gutters):
+     compact   ≤ 45em     (720px)   one column
      medium    ≤ 56.25em  (900px)   tablet: single-column layouts, filter sheet
      regular   > 56.25em            desktop
      + 30em narrow phones (wrap rows that no longer fit).
    Media queries read:  (max-width: 45em)  (max-width: 56.25em)
    (min-width: 45.0625em)  (min-width: 56.3125em)  (max-width: 30em).
-   One header-only exception: 73em, where the bar runs out of room for the
-   wordmark.
+   The header uses rem container queries so the menu, spacing and wordmark
+   also respond to text-only enlargement (50, 59 and 67.5rem).
    ========================================================= */
 
 :root {

@@ -2,7 +2,7 @@
    Responsive overrides — loaded last. Size classes are documented in
    core/tokens.css (compact ≤ 45em · medium ≤ 56.25em · regular > 56.25em).
    ========================================================= */
-@media (max-width: 56.25em) {
+@container intro (max-width: 53.25rem) {
   .hero {
     grid-template-columns: 1fr;
     gap: 1.75rem;
@@ -26,8 +26,8 @@
 
 /* Rem-based container queries also respond to text-only enlargement. */
 @media (max-width: 45em) {
-  main { container-type: inline-size; }
-  @container (max-width: 19.9rem) {
+  main { container: page / inline-size; }
+  @container page (max-width: 19.9rem) {
     main .container { padding-inline: 5%; overflow-wrap: anywhere; }
     .author-chip, .author-name, .pub-date { white-space: normal; }
     .thesis-section .filter-search { min-width: 0; width: 100%; }
